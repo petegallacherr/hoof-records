@@ -1486,7 +1486,7 @@ function createFarmerReport() {
 
     <section class="two-col avoid-break">
       <div class="report-card">
-        <h2>Affected feet</h2>
+        <h2>Affected feet (Not individual cows)</h2>
         <table><thead><tr><th>Hoof/Hooves</th><th class="number">Cows</th></tr></thead>
         <tbody>${breakdownRows(footCounts)}</tbody></table>
       </div>
