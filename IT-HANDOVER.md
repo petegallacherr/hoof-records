@@ -1,6 +1,22 @@
-# Hoof Records 2.5 — IT Handover
+# Hoof Records 2.5.1 — IT Handover
 
 ## 1. Purpose
+
+This 2.5.1 release refreshes the app and report branding using the supplied Hooflife/company palette. It does not change the data schema, storage keys or recording workflow.
+
+### Brand palette
+
+| Colour | Hex | Application |
+|---|---|---|
+| Charcoal | `#3b3e40` | App header/navigation and dark menu surfaces
+| Slate | `#404650` | Dark report blocks, headings and printed body text
+| Cream | `#f2ede0` | App/report background and light report panels
+| Tan | `#c99e72` | Accent bars, focus accents and selected-control borders
+| Taupe | `#bcaa9b` | Label accents and label backgrounds with dark text
+| Sage | `#bcd09d` | Primary app/report buttons with dark text
+
+The amber/red severity cues remain unchanged. Taupe and tan are used as accents rather than small text to preserve legibility.
+
 
 Hoof Records is a private field-recording PWA used during dairy-cow hoof trimming. It is designed for fast portrait phone/tablet use, including poor or absent cell coverage.
 

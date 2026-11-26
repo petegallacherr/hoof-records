@@ -1,4 +1,4 @@
-const CACHE = "hoof-records-2.5-release-20260814";
+const CACHE = "hoof-records-2.5.1-brand-refresh-20261126";
 const CORE_FILES = [
   "./",
   "./index.html",

@@ -1,4 +1,4 @@
-# Hoof Records 2.5 — Release Testing Checklist
+# Hoof Records 2.5.1 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -73,3 +73,10 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Corporate CSP/authentication headers do not break app.js, styles, report preview, PDF generation, sharing or photo previews.
 - [ ] Service worker scope/cache behaviour is correct at the final path.
 - [ ] Organisational decision on offline/local-data access has been documented and accepted.
+
+## 2.5.1 brand refresh checks
+- [ ] Confirm charcoal header/navigation and cream app background.
+- [ ] Confirm primary app buttons use soft green with readable dark text.
+- [ ] Confirm label accents and tan highlights are visible without being used as low-contrast body text.
+- [ ] Confirm Farmer Report print preview and shared PDF use the refreshed palette.
+- [ ] Confirm severity 1–5 colours and meanings are unchanged.

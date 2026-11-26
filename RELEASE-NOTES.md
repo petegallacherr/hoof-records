@@ -1,4 +1,4 @@
-# Hoof Records 2.5 — Release Notes
+# Hoof Records 2.5.1 — Release Notes
 
 ## Release status
 
@@ -39,3 +39,11 @@ IT handover / production deployment candidate.
 - release test checklist
 
 No intended changes were made to the approved report wording or clinical recording workflow.
+
+
+## 2.5.1 — Hooflife-aligned brand refresh
+
+- Refreshed the app background, header, buttons, labels, accents and selected controls using the supplied palette.
+- Refreshed the printable Farmer Report and shared PDF, including headings and print text.
+- Updated PWA theme/background colours and service-worker cache version.
+- Kept clinical severity amber/red cues, recording workflows, report wording, storage keys and schema unchanged.

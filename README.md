@@ -1,6 +1,6 @@
-# Hoof Records 2.5
+# Hoof Records 2.5.1
 
-Release candidate for Vetlife IT handover.
+Vetlife IT handover release with refreshed Hooflife-aligned brand colours.
 
 Hoof Records is a static, offline-capable PWA for recording dairy-cow hoof trimming and lameness sessions. It has no framework, build step, server database, account system or cloud sync. All operational data remains in browser storage on the device unless the operator explicitly exports, backs up or shares it.
 

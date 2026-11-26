@@ -937,7 +937,7 @@ function updateSessionHeader() {
     state.activeSession.operator || "No operator"
   ];
   byId("sessionMeta").textContent = bits.join(" · ");
-  byId("headerSubtitle").textContent = `${state.activeSession.farm}${state.activeSession.mob ? " · " + state.activeSession.mob : ""} · 2.5`;
+  byId("headerSubtitle").textContent = `${state.activeSession.farm}${state.activeSession.mob ? " · " + state.activeSession.mob : ""} · 2.5.1`;
   refreshSessionStats();
 }
 
@@ -1486,7 +1486,7 @@ function createFarmerReport() {
 
     <section class="two-col avoid-break">
       <div class="report-card">
-        <h2>Affected feet (Not individual cows)</h2>
+        <h2>Affected feet</h2>
         <table><thead><tr><th>Hoof/Hooves</th><th class="number">Cows</th></tr></thead>
         <tbody>${breakdownRows(footCounts)}</tbody></table>
       </div>
@@ -1669,13 +1669,13 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
     y = 800;
 
     // Continuation-page header so shared PDFs retain the same report identity.
-    fillRect(0, 812, 595, 30, 0.965, 0.945, 0.92);
-    fillRect(0, 812, 8, 30, 0.655, 0.565, 0.459);
+    fillRect(0, 812, 595, 30, 0.949, 0.929, 0.878);
+    fillRect(0, 812, 8, 30, 0.788, 0.620, 0.447);
     currentPage().push(
-      `BT /F2 9 Tf 0.26 0.21 0.16 rg ${left} 823 Td (HOOF TRIMMING REPORT - ${pdfEscapeText(session.farm || "Farm")}) Tj ET`
+      `BT /F2 9 Tf 0.251 0.275 0.314 rg ${left} 823 Td (HOOF TRIMMING REPORT - ${pdfEscapeText(session.farm || "Farm")}) Tj ET`
     );
     currentPage().push(
-      `BT /F1 8 Tf 0.45 0.40 0.35 rg 465 823 Td (Page ${pageIndex + 1}) Tj ET`
+      `BT /F1 8 Tf 0.369 0.392 0.420 rg 465 823 Td (Page ${pageIndex + 1}) Tj ET`
     );
     y = 794;
   }
@@ -1703,7 +1703,7 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
 
   function addRule() {
     ensureSpace(8);
-    currentPage().push(`0.55 w 0.72 0.67 0.61 RG ${left} ${y} m 553 ${y} l S`);
+    currentPage().push(`0.55 w 0.737 0.667 0.608 RG ${left} ${y} m 553 ${y} l S`);
     y -= 8;
   }
 
@@ -1711,7 +1711,7 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
     currentPage().push(`q ${r} ${g} ${b} rg ${x} ${yPos} ${width} ${height} re f Q`);
   }
 
-  function strokeRect(x, yPos, width, height, r = 0.82, g = 0.78, b = 0.73) {
+  function strokeRect(x, yPos, width, height, r = 0.847, g = 0.820, b = 0.773) {
     currentPage().push(`q 0.65 w ${r} ${g} ${b} RG ${x} ${yPos} ${width} ${height} re S Q`);
   }
 
@@ -1726,8 +1726,8 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
     ensureSpace(32);
 
     // Small Vetlife-style section tab, matching the visual report more closely.
-    fillRect(left, y - 23, 250, 23, 0.36, 0.29, 0.23);
-    fillRect(left, y - 23, 6, 23, 0.655, 0.565, 0.459);
+    fillRect(left, y - 23, 250, 23, 0.251, 0.275, 0.314);
+    fillRect(left, y - 23, 6, 23, 0.788, 0.620, 0.447);
     currentPage().push(
       `BT /F2 10 Tf 1 1 1 rg ${left + 14} ${y - 15.5} Td (${pdfEscapeText(value)}) Tj ET`
     );
@@ -1735,7 +1735,7 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
   }
 
   function addPdfCellText(value, x, yPos, size = 7.2, bold = false, white = false) {
-    const color = white ? "1 1 1 rg" : "0.25 0.21 0.17 rg";
+    const color = white ? "1 1 1 rg" : "0.251 0.275 0.314 rg";
     currentPage().push(
       `BT /${bold ? "F2" : "F1"} ${size} Tf ${color} ${x} ${yPos} Td (${pdfEscapeText(value)}) Tj ET`
     );
@@ -1745,7 +1745,7 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
     const labels = ["COW", "TREATMENT", "MEDICINE", "DOSE", "MILK WHP", "MEAT WHP"];
     const rowHeight = 20;
 
-    fillRect(left, y - rowHeight, 511, rowHeight, 0.47, 0.39, 0.31);
+    fillRect(left, y - rowHeight, 511, rowHeight, 0.251, 0.275, 0.314);
 
     let x = left;
     labels.forEach((label, index) => {
@@ -1770,10 +1770,10 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
       }
 
       if (rowIndex % 2 === 1) {
-        fillRect(left, y - rowHeight, 511, rowHeight, 0.975, 0.965, 0.95);
+        fillRect(left, y - rowHeight, 511, rowHeight, 0.949, 0.929, 0.878);
       }
 
-      strokeRect(left, y - rowHeight, 511, rowHeight, 0.87, 0.83, 0.78);
+      strokeRect(left, y - rowHeight, 511, rowHeight);
 
       const values = [
         row.cow,
@@ -1809,12 +1809,12 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
 
   function drawBreakdownCard(title, entries, x, width, topY, height) {
     // Card background and border.
-    fillRect(x, topY - height, width, height, 0.985, 0.978, 0.968);
-    strokeRect(x, topY - height, width, height, 0.84, 0.80, 0.75);
+    fillRect(x, topY - height, width, height, 0.992, 0.988, 0.973);
+    strokeRect(x, topY - height, width, height);
 
     // Header strip.
-    fillRect(x, topY - 25, width, 25, 0.47, 0.39, 0.31);
-    fillRect(x, topY - 25, 5, 25, 0.655, 0.565, 0.459);
+    fillRect(x, topY - 25, width, 25, 0.404, 0.443, 0.502);
+    fillRect(x, topY - 25, 5, 25, 0.788, 0.620, 0.447);
     addPdfCellText(title, x + 12, topY - 16.5, 8.3, true, true);
 
     let rowY = topY - 39;
@@ -1822,7 +1822,7 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
 
     rows.forEach(([name, count], index) => {
       if (index % 2 === 1) {
-        fillRect(x + 1, rowY - 12, width - 2, 17, 0.965, 0.95, 0.93);
+        fillRect(x + 1, rowY - 12, width - 2, 17, 0.949, 0.929, 0.878);
       }
 
       addPdfCellText(name, x + 10, rowY, 7.8, false, false);
@@ -1883,11 +1883,11 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
     ensureSpace(height + 7);
 
     const topY = y;
-    fillRect(left, topY - height, 511, height, 0.985, 0.978, 0.968);
-    strokeRect(left, topY - height, 511, height, 0.84, 0.80, 0.75);
+    fillRect(left, topY - height, 511, height, 0.992, 0.988, 0.973);
+    strokeRect(left, topY - height, 511, height);
 
-    fillRect(left, topY - 25, 511, 25, 0.47, 0.39, 0.31);
-    fillRect(left, topY - 25, 6, 25, 0.655, 0.565, 0.459);
+    fillRect(left, topY - 25, 511, 25, 0.404, 0.443, 0.502);
+    fillRect(left, topY - 25, 6, 25, 0.788, 0.620, 0.447);
     addPdfCellText(title, left + 14, topY - 16.5, 8.5, true, true);
 
     let textY = topY - 40;
@@ -1918,9 +1918,9 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
 
     ensureSpace(height + 5);
 
-    fillRect(left, y - height, 511, height, 0.965, 0.95, 0.93);
-    strokeRect(left, y - height, 511, height, 0.84, 0.80, 0.75);
-    fillRect(left, y - height, 6, height, 0.655, 0.565, 0.459);
+    fillRect(left, y - height, 511, height, 0.949, 0.929, 0.878);
+    strokeRect(left, y - height, 511, height);
+    fillRect(left, y - height, 6, height, 0.788, 0.620, 0.447);
 
     addPdfCellText("IMPORTANT NOTE", left + 14, y - 17, 8.5, true, false);
 
@@ -1933,28 +1933,28 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
     y -= height + 5;
   }
 
-  fillRect(0, 742, 595, 100, 0.965, 0.945, 0.92);
-  fillRect(0, 742, 8, 100, 0.655, 0.565, 0.459);
+  fillRect(0, 742, 595, 100, 0.949, 0.929, 0.878);
+  fillRect(0, 742, 8, 100, 0.788, 0.620, 0.447);
   currentPage().push(`q 145 0 0 63 ${left} 764 cm /Im1 Do Q`);
-  currentPage().push(`BT /F2 20 Tf 0.26 0.21 0.16 rg ${left + 168} 796 Td (HOOF TRIMMING REPORT) Tj ET`);
-  currentPage().push(`BT /F1 10 Tf 0.45 0.40 0.35 rg ${left + 168} 778 Td (Session findings and treatment record) Tj ET`);
+  currentPage().push(`BT /F2 20 Tf 0.251 0.275 0.314 rg ${left + 168} 796 Td (HOOF TRIMMING REPORT) Tj ET`);
+  currentPage().push(`BT /F1 10 Tf 0.369 0.392 0.420 rg ${left + 168} 778 Td (Session findings and treatment record) Tj ET`);
 
   y = 724;
-  fillRect(left, y - 72, 511, 68, 0.965, 0.95, 0.93);
+  fillRect(left, y - 72, 511, 68, 0.949, 0.929, 0.878);
   strokeRect(left, y - 72, 511, 68);
-  currentPage().push(`BT /F2 10 Tf 0.26 0.21 0.16 rg ${left + 12} ${y - 20} Td (Farm: ${pdfEscapeText(session.farm || "-")}) Tj ET`);
-  currentPage().push(`BT /F1 9 Tf 0.30 0.25 0.21 rg ${left + 12} ${y - 37} Td (Mob: ${pdfEscapeText(session.mob || "-")}) Tj ET`);
-  currentPage().push(`BT /F1 9 Tf 0.30 0.25 0.21 rg ${left + 12} ${y - 53} Td (Operator: ${pdfEscapeText(session.operator || "-")}) Tj ET`);
-  currentPage().push(`BT /F1 8 Tf 0.45 0.40 0.35 rg ${left + 260} ${y - 22} Td (Started: ${pdfEscapeText(new Date(session.startDateTime).toLocaleString())}) Tj ET`);
-  currentPage().push(`BT /F1 8 Tf 0.45 0.40 0.35 rg ${left + 260} ${y - 39} Td (Completed: ${pdfEscapeText(session.endDateTime ? new Date(session.endDateTime).toLocaleString() : "Not recorded")}) Tj ET`);
+  currentPage().push(`BT /F2 10 Tf 0.251 0.275 0.314 rg ${left + 12} ${y - 20} Td (Farm: ${pdfEscapeText(session.farm || "-")}) Tj ET`);
+  currentPage().push(`BT /F1 9 Tf 0.251 0.275 0.314 rg ${left + 12} ${y - 37} Td (Mob: ${pdfEscapeText(session.mob || "-")}) Tj ET`);
+  currentPage().push(`BT /F1 9 Tf 0.251 0.275 0.314 rg ${left + 12} ${y - 53} Td (Operator: ${pdfEscapeText(session.operator || "-")}) Tj ET`);
+  currentPage().push(`BT /F1 8 Tf 0.369 0.392 0.420 rg ${left + 260} ${y - 22} Td (Started: ${pdfEscapeText(new Date(session.startDateTime).toLocaleString())}) Tj ET`);
+  currentPage().push(`BT /F1 8 Tf 0.369 0.392 0.420 rg ${left + 260} ${y - 39} Td (Completed: ${pdfEscapeText(session.endDateTime ? new Date(session.endDateTime).toLocaleString() : "Not recorded")}) Tj ET`);
 
   y -= 86;
   const metricGap = 8;
   const metricWidth = (511 - metricGap * 3) / 4;
-  addMetricBox("COWS EXAMINED", String(records.length), left, metricWidth, 0.36, 0.29, 0.23);
-  addMetricBox("AVG SEVERITY", String(averageSeverity), left + (metricWidth + metricGap), metricWidth, 0.42, 0.35, 0.28);
-  addMetricBox("SEVERITY 4-5", String(highSeverity), left + (metricWidth + metricGap) * 2, metricWidth, 0.48, 0.40, 0.32);
-  addMetricBox("FOLLOW-UP", String(revisitRecords.length), left + (metricWidth + metricGap) * 3, metricWidth, 0.655, 0.565, 0.459);
+  addMetricBox("COWS EXAMINED", String(records.length), left, metricWidth, 0.251, 0.275, 0.314);
+  addMetricBox("AVG SEVERITY", String(averageSeverity), left + (metricWidth + metricGap), metricWidth, 0.231, 0.243, 0.251);
+  addMetricBox("SEVERITY 4-5", String(highSeverity), left + (metricWidth + metricGap) * 2, metricWidth, 0.251, 0.275, 0.314);
+  addMetricBox("FOLLOW-UP", String(revisitRecords.length), left + (metricWidth + metricGap) * 3, metricWidth, 0.231, 0.243, 0.251);
   y -= 66;
 
   addHeading("MEDICINES AND WITHHOLDING PERIODS");
@@ -1980,8 +1980,8 @@ async function buildFarmerReportPdfBlob(sessionOverride = null, recordsOverride 
 
   addHeading("FOLLOW-UP LIST");
   if (!revisitRecords.length) {
-    fillRect(left, y - 34, 511, 34, 0.985, 0.978, 0.968);
-    strokeRect(left, y - 34, 511, 34, 0.84, 0.80, 0.75);
+    fillRect(left, y - 34, 511, 34, 0.992, 0.988, 0.973);
+    strokeRect(left, y - 34, 511, 34);
     addPdfCellText(
       "No revisit, veterinary visit, or claw amputation candidates recorded.",
       left + 12,
@@ -2346,7 +2346,7 @@ function newSession() {
   localStorage.removeItem(KEYS.active);
   byId("farmInput").value = "";
   byId("mobInput").value = "";
-  byId("headerSubtitle").textContent = "Private lameness recording · 2.5";
+  byId("headerSubtitle").textContent = "Private lameness recording · 2.5.1";
   byId("lastSaved").textContent = "No cows saved this session.";
   clearCowForm(false);
   showScreen("startScreen");

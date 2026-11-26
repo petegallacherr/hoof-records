@@ -1,4 +1,4 @@
-HOOF RECORDS 2.5 — IT HANDOVER RELEASE
+HOOF RECORDS 2.5.1 — BRAND REFRESH
 
 This package is intended to be handed to Vetlife IT as the production deployment candidate.
 
@@ -8,7 +8,7 @@ IMPORTANT
 - Read IT-HANDOVER.md before changing hosting/security policy.
 - Complete TESTING-CHECKLIST.md on the final hosted URL.
 
-2.5 HANDOVER CHANGES
+2.5.1 BRAND REFRESH AND 2.5 HANDOVER FEATURES
 - index.html split into maintainable static assets: styles.css, report.css, config.js and app.js.
 - No npm/build system/framework required.
 - Full Backup all data / Restore backup added, including cow photos.
@@ -22,4 +22,9 @@ DATA MIGRATION NOTE
 Browser data is origin-specific. Existing GitHub Pages data will not automatically appear on a Vetlife domain. Before moving, use Backup all data on the old URL, then Restore backup on the new URL and verify History/photos/reports.
 
 APPROVED USER WORKFLOW/REPORT CONTENT
-2.5 preserves the approved 2.4.14 recording workflow, report wording and report design.
+2.5.1 preserves the approved recording workflow and report wording while refreshing the visual palette.
+
+BRAND REFRESH
+- Updated app, navigation, controls, Farmer Report and shared PDF to the supplied Hooflife/company palette.
+- Preserved clinical severity colours and all recording/data workflows.
+- No data-schema or storage-key changes.
