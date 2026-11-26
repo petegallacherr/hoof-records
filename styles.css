@@ -28,7 +28,10 @@
   --red: #a43a32;
 
   --shadow: 0 12px 30px rgba(59, 62, 64, 0.10);
-  font-family: Inter, Arial, Helvetica, sans-serif;
+  --font-body: "Archivo", Arial, Helvetica, sans-serif;
+  --font-heading: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-body);
 }
 
 * { box-sizing: border-box; }
@@ -1376,3 +1379,39 @@ textarea {
   .device-data-actions { justify-content: stretch; }
   .device-data-actions .secondary-button { width: 100%; }
 }
+
+
+/* 2.5.2 typography — preserve existing dimensions, colours and touch targets. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.app-header h1, .brand-mark {
+  font-family: var(--font-body);
+}
+.app-header h1 { font-weight: 700; }
+label, .start-card label, .record-card label, .field-label, .eyebrow, .section-heading span,
+.metric-card span, .compact-summary > div > span, .session-count span,
+.foot-grid span, th, .unit-input select {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#cowNumber, input[type="number"], input[inputmode="numeric"],
+.score-grid button, .foot-grid strong, .session-count strong,
+.compact-summary > div > strong, #metricTotal, #metricAverage, #metricFoot,
+.history-photo-button {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#summaryTableBody td:not(.empty-cell):nth-child(-n+3),
+#historyTableBody td:not(.empty-cell):nth-child(1),
+#historyTableBody td:not(.empty-cell):nth-child(n+4):nth-child(-n+6),
+#historyTableBody td:not(.empty-cell):nth-child(9),
+.history-session-main span, #storageStatus {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* Keep long text values in the proportional body face. */
+#metricLesion { font-family: var(--font-body); overflow-wrap: anywhere; }

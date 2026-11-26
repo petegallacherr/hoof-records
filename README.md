@@ -1,6 +1,6 @@
-# Hoof Records 2.5.1
+# Hoof Records 2.5.2
 
-Vetlife IT handover release with refreshed Hooflife-aligned brand colours.
+Vetlife IT handover release with Hooflife-aligned colours and typography.
 
 Hoof Records is a static, offline-capable PWA for recording dairy-cow hoof trimming and lameness sessions. It has no framework, build step, server database, account system or cloud sync. All operational data remains in browser storage on the device unless the operator explicitly exports, backs up or shares it.
 
@@ -23,3 +23,8 @@ Recommended: serve it as a normal authenticated page/path rather than inside an 
 - icon PNG files — install icons
 
 See `IT-HANDOVER.md` for architecture, security/storage notes and migration guidance.
+
+
+## Typography
+
+Archivo Narrow Bold (headlines), Archivo (body and wordmark), IBM Plex Mono (labels, scores and numeric fields). Fonts are requested from Google Fonts and cached by the service worker when available. Open the updated app online before field use; if fonts cannot be fetched or cached, readable system fallbacks are used. The direct Email / Share PDF keeps its existing built-in PDF fonts; browser preview and Print / Save PDF use the new typography when available.

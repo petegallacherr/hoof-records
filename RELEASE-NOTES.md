@@ -1,4 +1,4 @@
-# Hoof Records 2.5.1 — Release Notes
+# Hoof Records 2.5.2 — Release Notes
 
 ## Release status
 
@@ -47,3 +47,11 @@ No intended changes were made to the approved report wording or clinical recordi
 - Refreshed the printable Farmer Report and shared PDF, including headings and print text.
 - Updated PWA theme/background colours and service-worker cache version.
 - Kept clinical severity amber/red cues, recording workflows, report wording, storage keys and schema unchanged.
+
+
+## 2.5.2 — Typography update
+
+- Archivo Narrow Bold for headings, Archivo for body/wordmark, IBM Plex Mono for labels, scores, cow numbers, dose/withholding values and numeric summaries.
+- Applied the same font roles to browser Farmer Report preview and Print / Save PDF. The separate direct Email / Share PDF retains its built-in fonts and layout.
+- Added optional Google Fonts loading and service-worker font caching, with system fallbacks when unavailable. No font binaries are included in the package.
+- Updated release version and cache name; retained palette, data schema, storage keys, medicines and recording/report workflows.

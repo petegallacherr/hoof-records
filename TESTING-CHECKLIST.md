@@ -1,4 +1,4 @@
-# Hoof Records 2.5.1 — Release Testing Checklist
+# Hoof Records 2.5.2 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -80,3 +80,14 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Confirm label accents and tan highlights are visible without being used as low-contrast body text.
 - [ ] Confirm Farmer Report print preview and shared PDF use the refreshed palette.
 - [ ] Confirm severity 1–5 colours and meanings are unchanged.
+
+
+## 2.5.2 typography checks
+
+- [ ] Headings use Archivo Narrow Bold; header wordmark and body use Archivo.
+- [ ] Labels, scores, cow numbers, dose/withholding values and numeric summaries use IBM Plex Mono.
+- [ ] Long labels and table headings wrap without clipping on target phones/tablets.
+- [ ] Open online, reload after the service worker is active, then go offline and verify cached fonts and recording.
+- [ ] Block font-provider requests in a fresh browser profile; app still opens and records with readable fallbacks.
+- [ ] Farmer Report preview/print uses the new fonts when available; direct Email / Share PDF remains unchanged.
+- [ ] Verify final hosting CSP allows approved font requests or configure approved self-hosting.

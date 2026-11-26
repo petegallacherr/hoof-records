@@ -1,8 +1,8 @@
-# Hoof Records 2.5.1 — IT Handover
+# Hoof Records 2.5.2 — IT Handover
 
 ## 1. Purpose
 
-This 2.5.1 release refreshes the app and report branding using the supplied Hooflife/company palette. It does not change the data schema, storage keys or recording workflow.
+This 2.5.2 release adds the specified typography to the 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys or recording workflow.
 
 ### Brand palette
 
@@ -33,6 +33,14 @@ The release deliberately remains a no-build static application:
 - Assets: Vetlife logo and install icons
 
 There are no npm packages, framework dependencies, API keys or external JavaScript libraries.
+
+### Typography
+
+- Headlines: Archivo Narrow Bold (700)
+- Body and wordmark: Archivo
+- Labels, scores and numeric fields: IBM Plex Mono
+
+The app and browser report request a Google Fonts stylesheet asynchronously, without sending farm/cow data in the request. The font provider receives ordinary connection metadata (such as IP address and browser information). The stylesheet and font assets are cached when available. If the provider is blocked or the cache is missing, the app remains functional using system font fallbacks. For a fully self-contained corporate deployment, IT can arrange approved self-hosting of the open-source font assets, update the font stylesheet URL and service-worker precache accordingly.
 
 ## 3. Hosting
 
@@ -97,7 +105,7 @@ Backups containing many photos can be large.
 
 `sw.js` precaches the application shell, CSS, JavaScript, logo, manifest and icons. Navigation attempts the network first and falls back to cached `index.html`; static assets use cache-first behaviour.
 
-The app is intentionally usable offline after it has been successfully loaded/cached.
+The app is intentionally usable offline after it has been successfully loaded/cached. Font caching is best-effort and does not block installation if the provider is unavailable. Before going into the field, open the updated app online, wait for fonts to load, reload, then test offline. The browser may evict caches under storage pressure.
 
 ## 8. Security model
 
@@ -116,7 +124,9 @@ The printable report opens a same-origin blank window, loads `report.css` as an 
 If IT supplies CSP headers, test at minimum:
 
 - `script-src 'self'`
-- `style-src 'self'`
+- `style-src 'self' https://fonts.googleapis.com` (and `style-src-elem` if separately set)
+- `font-src 'self' https://fonts.gstatic.com`
+- `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com` (for font prefetch; ensure the service-worker response policy also permits it)
 - `img-src 'self' blob: data:` (blob is used for local photo previews)
 - normal form/download/share behaviour required by browser APIs
 
@@ -130,6 +140,8 @@ There are two presentation paths using the same stored data:
 - Email/Share Farmer Report: client-side PDF generated in `app.js`
 
 The PDF includes the Vetlife JPEG from `vetlife-logo.jpg`; it is fetched locally and embedded into the generated PDF. The logo is also service-worker precached for offline report creation.
+
+Browser preview/print uses the new typography when fonts are available. The separate direct Email/Share PDF generator continues to use its existing built-in PDF fonts; no font embedding or report-layout changes were made in 2.5.2.
 
 Reports intentionally do not include management recommendations or Hooflife investigation findings.
 

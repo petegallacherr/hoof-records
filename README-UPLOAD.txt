@@ -1,4 +1,4 @@
-HOOF RECORDS 2.5.1 — BRAND REFRESH
+HOOF RECORDS 2.5.2 — TYPOGRAPHY UPDATE
 
 This package is intended to be handed to Vetlife IT as the production deployment candidate.
 
@@ -22,9 +22,17 @@ DATA MIGRATION NOTE
 Browser data is origin-specific. Existing GitHub Pages data will not automatically appear on a Vetlife domain. Before moving, use Backup all data on the old URL, then Restore backup on the new URL and verify History/photos/reports.
 
 APPROVED USER WORKFLOW/REPORT CONTENT
-2.5.1 preserves the approved recording workflow and report wording while refreshing the visual palette.
+2.5.2 preserves the approved recording workflow and report wording while refreshing the visual palette.
 
 BRAND REFRESH
 - Updated app, navigation, controls, Farmer Report and shared PDF to the supplied Hooflife/company palette.
 - Preserved clinical severity colours and all recording/data workflows.
 - No data-schema or storage-key changes.
+
+
+2.5.2 TYPOGRAPHY
+- Archivo Narrow Bold for headings; Archivo for body and wordmark; IBM Plex Mono for labels, scores and numeric fields.
+- Fonts load from Google Fonts and are cached when available. Open online, allow the fonts to load, then test offline.
+- If the font provider is unavailable or blocked, system fallbacks keep the app usable.
+- Browser Farmer Report preview/print uses the same typography; direct Email / Share PDF retains its built-in fonts.
+- IT: allow the font origins in CSP or arrange approved self-hosting. See IT-HANDOVER.md.

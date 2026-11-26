@@ -1,6 +1,6 @@
 :root { --charcoal:#3b3e40; --slate:#404650; --cream:#f2ede0; --tan:#c99e72; --label:#bcaa9b; --button:#bcd09d; --light-brown:var(--tan); --dark-brown:var(--charcoal); --brown-deep:var(--slate); --warm:var(--cream); --line:#d8d1c5; --text:var(--slate); --muted:#5e646b; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--cream); color:var(--text); font-family:Arial,Helvetica,sans-serif; line-height:1.42; }
+  body { margin:0; background:var(--cream); color:var(--text); font-family:var(--font-body); line-height:1.42; }
   .toolbar { position:sticky; top:0; z-index:10; display:flex; justify-content:center; gap:10px; padding:12px; background:var(--charcoal); }
   .toolbar button { border:0; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:700; cursor:pointer; }
   .print-btn { background:var(--button); color:var(--charcoal); } .close-btn { background:white; color:var(--charcoal); }
@@ -38,3 +38,26 @@
   .avoid-break { break-inside:avoid; }
   @media(max-width:760px){ .page{width:100%;margin:0;border-radius:0;box-shadow:none}.report-header{grid-template-columns:1fr;padding:24px 20px 20px 28px}.report-meta{text-align:left}.report-body{padding:18px}.details,.metrics,.two-col{grid-template-columns:1fr 1fr}.brand{flex-direction:column;gap:12px}.vetlife-report-logo{width:150px} }
   @media print { @page{size:A4;margin:9mm} body{background:white}.toolbar{display:none!important}.page{width:auto;min-height:auto;margin:0;padding:0;border-radius:0;box-shadow:none}.report-header{padding:10mm 10mm 8mm 14mm}.report-body{padding:8mm 10mm 10mm} h2,.section-title{break-after:avoid} table{break-inside:auto} tr{break-inside:avoid;break-after:auto} }
+
+
+/* 2.5.2 typography for browser preview and Print / Save PDF. */
+:root {
+  --font-body: "Archivo", Arial, Helvetica, sans-serif;
+  --font-heading: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+button { font-family: var(--font-body); }
+h1, h2, h3, .section-title { font-family: var(--font-heading); font-weight: 700; }
+.detail span, .metric span, th, .report-meta strong {
+  font-family: var(--font-mono); font-weight: 700; overflow-wrap: anywhere;
+}
+.metric strong, .number, .report-meta, .detail:nth-child(n+4) strong,
+.medicine-section td:not(.empty):first-child,
+.medicine-section td:not(.empty):nth-child(n+4),
+.follow-up-section td:not(.empty):nth-child(-n+3),
+.follow-up-section td:not(.empty):nth-child(6),
+.complete-section td:not(.empty):nth-child(-n+3),
+.complete-section td:not(.empty):nth-child(7) {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+}
+.medicine-section td:not(.empty):first-child { font-weight: 700; }

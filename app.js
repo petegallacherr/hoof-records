@@ -11,6 +11,17 @@ const MAX_PHOTOS_PER_COW = CONFIG.photos.maxPerCow;
 const MAX_PHOTO_LONG_SIDE = CONFIG.photos.maxLongSide;
 const PHOTO_JPEG_QUALITY = CONFIG.photos.jpegQuality;
 const VETLIFE_LOGO_URL = new URL(CONFIG.brand.logoUrl, window.location.href).href;
+// Load optional web fonts asynchronously so the recording UI never waits for them.
+function loadBrandFonts(doc = document) {
+  if (doc.getElementById("brandFonts")) return;
+  const link = doc.createElement("link");
+  link.id = "brandFonts";
+  link.rel = "stylesheet";
+  link.crossOrigin = "anonymous";
+  link.referrerPolicy = "no-referrer";
+  link.href = CONFIG.brand.fontStylesheetUrl;
+  doc.head.appendChild(link);
+}
 const REPORT_STYLESHEET_URL = new URL("./report.css", window.location.href).href;
 const VETLIFE_LOGO_PDF_WIDTH = CONFIG.brand.logoWidth;
 const VETLIFE_LOGO_PDF_HEIGHT = CONFIG.brand.logoHeight;
@@ -937,7 +948,7 @@ function updateSessionHeader() {
     state.activeSession.operator || "No operator"
   ];
   byId("sessionMeta").textContent = bits.join(" · ");
-  byId("headerSubtitle").textContent = `${state.activeSession.farm}${state.activeSession.mob ? " · " + state.activeSession.mob : ""} · 2.5.1`;
+  byId("headerSubtitle").textContent = `${state.activeSession.farm}${state.activeSession.mob ? " · " + state.activeSession.mob : ""} · ${APP_VERSION}`;
   refreshSessionStats();
 }
 
@@ -1537,6 +1548,7 @@ function createFarmerReport() {
   reportWindow.document.open();
   reportWindow.document.write(reportHtml);
   reportWindow.document.close();
+  loadBrandFonts(reportWindow.document);
 
   const reportPrintBtn = reportWindow.document.getElementById("reportPrintBtn");
   const reportCloseBtn = reportWindow.document.getElementById("reportCloseBtn");
@@ -2346,7 +2358,7 @@ function newSession() {
   localStorage.removeItem(KEYS.active);
   byId("farmInput").value = "";
   byId("mobInput").value = "";
-  byId("headerSubtitle").textContent = "Private lameness recording · 2.5.1";
+  byId("headerSubtitle").textContent = `Private lameness recording · ${APP_VERSION}`;
   byId("lastSaved").textContent = "No cows saved this session.";
   clearCowForm(false);
   showScreen("startScreen");
@@ -2735,4 +2747,9 @@ if(installAppBtn&&!standalone) installAppBtn.classList.remove("hidden");
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installAppBtn?.classList.remove("hidden");});
 installAppBtn?.addEventListener("click",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;}else{alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?"In Safari, tap Share, then Add to Home Screen.":"Open your browser menu and choose Install app or Add to Home screen.");}});
 window.addEventListener("appinstalled",()=>installAppBtn?.classList.add("hidden"));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));}
+window.addEventListener("load", () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  }
+  loadBrandFonts();
+});
