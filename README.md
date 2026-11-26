@@ -1,4 +1,4 @@
-# Hoof Records 2.5.2
+# Hoof Records 2.5.3
 
 Vetlife IT handover release with Hooflife-aligned colours and typography.
 
@@ -28,3 +28,7 @@ See `IT-HANDOVER.md` for architecture, security/storage notes and migration guid
 ## Typography
 
 Archivo Narrow Bold (headlines), Archivo (body and wordmark), IBM Plex Mono (labels, scores and numeric fields). Fonts are requested from Google Fonts and cached by the service worker when available. Open the updated app online before field use; if fonts cannot be fetched or cached, readable system fallbacks are used. The direct Email / Share PDF keeps its existing built-in PDF fonts; browser preview and Print / Save PDF use the new typography when available.
+
+## 2.5.3 label cleanup
+
+Removed the decorative left border and matching padding from app field labels. Fonts, palette, Farmer Report and recording/storage behaviour are unchanged from 2.5.2.

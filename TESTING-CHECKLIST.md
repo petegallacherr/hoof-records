@@ -1,4 +1,4 @@
-# Hoof Records 2.5.2 — Release Testing Checklist
+# Hoof Records 2.5.3 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -91,3 +91,9 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Block font-provider requests in a fresh browser profile; app still opens and records with readable fallbacks.
 - [ ] Farmer Report preview/print uses the new fonts when available; direct Email / Share PDF remains unchanged.
 - [ ] Verify final hosting CSP allows approved font requests or configure approved self-hosting.
+
+## 2.5.3 clean field label checks
+
+- [ ] Farm, Mob, Operator, Cow number, medicine and Notes labels have no decorative left border or extra left padding.
+- [ ] Cow number label is centred; input borders, severity colours and report styling remain unchanged.
+- [ ] Update from 2.5.2 on the same URL, verify version 2.5.3 and confirm existing history and offline access.

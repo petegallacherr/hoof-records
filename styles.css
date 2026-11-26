@@ -183,8 +183,6 @@ input:focus, textarea:focus, button:focus-visible {
 .field-label {
   display: block;
   margin-bottom: 8px;
-  padding-left: 8px;
-  border-left: 4px solid var(--label);
   color: var(--slate);
   font-weight: 800;
 }

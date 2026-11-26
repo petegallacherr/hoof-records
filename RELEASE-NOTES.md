@@ -1,4 +1,4 @@
-# Hoof Records 2.5.2 — Release Notes
+# Hoof Records 2.5.3 — Release Notes
 
 ## Release status
 
@@ -55,3 +55,9 @@ No intended changes were made to the approved report wording or clinical recordi
 - Applied the same font roles to browser Farmer Report preview and Print / Save PDF. The separate direct Email / Share PDF retains its built-in fonts and layout.
 - Added optional Google Fonts loading and service-worker font caching, with system fallbacks when unavailable. No font binaries are included in the package.
 - Updated release version and cache name; retained palette, data schema, storage keys, medicines and recording/report workflows.
+
+## 2.5.3 — Clean field labels
+
+- Removed the decorative taupe left border and its matching left padding from all app field labels.
+- Kept the existing typography, palette, clinical cues, input styling and both report layouts.
+- Bumped the app version and service-worker cache; no data or workflow changes.

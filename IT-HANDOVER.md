@@ -1,8 +1,8 @@
-# Hoof Records 2.5.2 — IT Handover
+# Hoof Records 2.5.3 — IT Handover
 
 ## 1. Purpose
 
-This 2.5.2 release adds the specified typography to the 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys or recording workflow.
+This 2.5.3 release removes the decorative left border and matching padding from app field labels. It retains the 2.5.2 typography and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
 
 ### Brand palette
 

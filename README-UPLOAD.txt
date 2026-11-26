@@ -1,4 +1,4 @@
-HOOF RECORDS 2.5.2 — TYPOGRAPHY UPDATE
+HOOF RECORDS 2.5.3 — CLEAN FIELD LABELS
 
 This package is intended to be handed to Vetlife IT as the production deployment candidate.
 
@@ -22,7 +22,7 @@ DATA MIGRATION NOTE
 Browser data is origin-specific. Existing GitHub Pages data will not automatically appear on a Vetlife domain. Before moving, use Backup all data on the old URL, then Restore backup on the new URL and verify History/photos/reports.
 
 APPROVED USER WORKFLOW/REPORT CONTENT
-2.5.2 preserves the approved recording workflow and report wording while refreshing the visual palette.
+2.5.3 preserves the approved recording workflow, palette, typography and report wording while removing decorative left borders from app field labels.
 
 BRAND REFRESH
 - Updated app, navigation, controls, Farmer Report and shared PDF to the supplied Hooflife/company palette.
