@@ -1420,9 +1420,9 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
 #metricLesion { font-family: var(--font-body); overflow-wrap: anywhere; }
 
 /* 2.5.5 — larger field text and full-width section headings. */
-.section-heading { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 5px; margin-bottom: 14px; }
+.section-heading { flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 14px; text-align: center; }
 .section-heading h2 { width: 100%; font-size: 30px; line-height: 1.12; overflow-wrap: break-word; }
-.section-heading span { max-width: 100%; padding: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.45; overflow-wrap: break-word; }
+.section-heading span { max-width: 100%; padding: 5px 12px; border-radius: 999px; background: var(--label); color: var(--charcoal); font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: break-word; text-align: center; }
 .hoof-plan-card .section-heading { margin-bottom: 8px; }
 .hoof-plan-card h3, .medicine-details h3, .side-card h3, .history-sessions-card h3, .summary-table-card h3 { font-size: 24px; line-height: 1.2; }
 .start-card label, .record-card label, .field-label { font-size: 18px; line-height: 1.35; }
@@ -1444,7 +1444,7 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
 .bottom-nav button { font-size: 16px; }
 @media (max-width: 640px) {
   .section-heading h2 { font-size: 28px; }
-  .section-heading { gap: 4px; margin-bottom: 12px; }
+  .section-heading { gap: 8px; margin-bottom: 12px; }
   .section-block { margin-top: 26px; }
   .hoof-plan-card h3, .medicine-details h3, .side-card h3, .history-sessions-card h3, .summary-table-card h3 { font-size: 22px; }
   .choice-grid button { font-size: 17px; min-height: 64px; }
@@ -1475,3 +1475,9 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
 @media (max-width: 420px) {
   .start-action-button { font-size: 20px; padding-inline: 12px; }
 }
+
+/* 2.5.6 — centred section/card headings and restored taupe instruction highlights. */
+.section-heading h3 { width: 100%; text-align: center; }
+.medicine-details h3, .side-card h3, .history-sessions-card h3,
+.summary-table-card h3, .hero h2, .record-card label[for="notes"] { text-align: center; }
+.record-card label[for="notes"] { display: block; }

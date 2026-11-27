@@ -1,4 +1,4 @@
-# Hoof Records 2.5.5
+# Hoof Records 2.5.6
 
 Vetlife IT handover release with Hooflife-aligned colours and typography.
 
@@ -46,3 +46,9 @@ Removed the decorative left border and matching padding from app field labels. F
 - Full-width left-aligned section headings with instructions underneath.
 - Summary/history actions stack on phones.
 - Existing fonts, palette, reports, storage and recording logic retained.
+
+## 2.5.6 — Centred headings and highlighted instructions
+
+- Centre section and card headings to match the Cow number alignment.
+- Restore the taupe (#bcaa9b) instruction highlights underneath the headings, with dark text.
+- Retain 2.5.5 font sizes, layout, clinical logic, storage and Farmer Report.

@@ -1,4 +1,4 @@
-# Hoof Records 2.5.5 — Release Notes
+# Hoof Records 2.5.6 — Release Notes
 
 ## Release status
 
@@ -75,3 +75,9 @@ No intended changes were made to the approved report wording or clinical recordi
 - Full-width left-aligned section headings with instructions underneath.
 - Summary/history actions stack on phones.
 - Existing fonts, palette, reports, storage and recording logic retained.
+
+## 2.5.6 — Centred headings and highlighted instructions
+
+- Centre section and card headings to match the Cow number alignment.
+- Restore the taupe (#bcaa9b) instruction highlights underneath the headings, with dark text.
+- Retain 2.5.5 font sizes, layout, clinical logic, storage and Farmer Report.

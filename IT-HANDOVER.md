@@ -1,8 +1,8 @@
-# Hoof Records 2.5.5 — IT Handover
+# Hoof Records 2.5.6 — IT Handover
 
 ## 1. Purpose
 
-This 2.5.5 release increases app heading, control and instruction text sizes and stacks section instructions below full-width headings. It retains the 2.5.4 font assignments. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
+This 2.5.6 release centres section headings and restores the taupe instruction highlights. The 2.5.5 release increases app heading, control and instruction text sizes and stacks section instructions below full-width headings. It retains the 2.5.4 font assignments. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
 
 ### Brand palette
 
@@ -177,3 +177,9 @@ For each release:
 ## 14. No external integrations
 
 Current release has no MINDA integration, server database, cloud photo storage, analytics, remote audit log or external API dependency.
+
+## 2.5.6 — Centred headings and highlighted instructions
+
+- Centre section and card headings to match the Cow number alignment.
+- Restore the taupe (#bcaa9b) instruction highlights underneath the headings, with dark text.
+- Retain 2.5.5 font sizes, layout, clinical logic, storage and Farmer Report.

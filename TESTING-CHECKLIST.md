@@ -1,4 +1,4 @@
-# Hoof Records 2.5.5 — Release Testing Checklist
+# Hoof Records 2.5.6 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -111,3 +111,8 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Verify full-width headings and instructions below on phone and tablet.
 - [ ] Check long choice buttons, cow number placeholder, medicine fields and sticky actions at narrow widths.
 - [ ] Verify existing records, report output and offline behaviour after update.
+
+## 2.5.6 — Centred headings and highlighted instructions
+
+- [ ] Check centred recording headings and taupe instruction pills at narrow phone and tablet widths.
+- [ ] Verify instructions wrap without displacing headings; confirm data and offline access remain intact.
