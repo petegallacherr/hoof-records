@@ -1,4 +1,4 @@
-# Hoof Records 2.5.4
+# Hoof Records 2.5.5
 
 Vetlife IT handover release with Hooflife-aligned colours and typography.
 
@@ -39,3 +39,10 @@ Removed the decorative left border and matching padding from app field labels. F
 - Explicit Archivo defaults for ordinary buttons and form controls, with existing IBM Plex Mono label and numeric roles retained.
 - Hoof codes in the assignment preview use IBM Plex Mono.
 - No changes to the palette, report layouts, storage or clinical workflow.
+
+2.5.5 — Mobile readability
+
+- Larger headings, field labels, choice buttons and supporting text.
+- Full-width left-aligned section headings with instructions underneath.
+- Summary/history actions stack on phones.
+- Existing fonts, palette, reports, storage and recording logic retained.

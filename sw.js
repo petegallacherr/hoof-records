@@ -1,4 +1,4 @@
-const CACHE = "hoof-records-2.5.4-font-consistency-20261127";
+const CACHE = "hoof-records-2.5.5-mobile-readability-20261127";
 const FONT_STYLESHEET_URL = "https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Archivo+Narrow:wght@700&family=IBM+Plex+Mono:wght@400;700&display=swap";
 const CORE_FILES = [
   "./",

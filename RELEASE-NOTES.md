@@ -1,4 +1,4 @@
-# Hoof Records 2.5.4 — Release Notes
+# Hoof Records 2.5.5 — Release Notes
 
 ## Release status
 
@@ -68,3 +68,10 @@ No intended changes were made to the approved report wording or clinical recordi
 - Explicit Archivo defaults for ordinary buttons and form controls, with existing IBM Plex Mono label and numeric roles retained.
 - Hoof codes in the assignment preview use IBM Plex Mono.
 - No changes to the palette, report layouts, storage or clinical workflow.
+
+2.5.5 — Mobile readability
+
+- Larger headings, field labels, choice buttons and supporting text.
+- Full-width left-aligned section headings with instructions underneath.
+- Summary/history actions stack on phones.
+- Existing fonts, palette, reports, storage and recording logic retained.

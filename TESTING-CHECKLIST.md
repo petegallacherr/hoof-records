@@ -1,4 +1,4 @@
-# Hoof Records 2.5.4 — Release Testing Checklist
+# Hoof Records 2.5.5 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -105,3 +105,9 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Verify labels, hoof codes, severity buttons and numeric inputs use IBM Plex Mono.
 - [ ] Verify no decorative label borders return; check long farm names and phone/tablet layouts.
 - [ ] Update from 2.5.3 on the same URL; verify existing records and offline access.
+
+## 2.5.5 mobile readability checks
+
+- [ ] Verify full-width headings and instructions below on phone and tablet.
+- [ ] Check long choice buttons, cow number placeholder, medicine fields and sticky actions at narrow widths.
+- [ ] Verify existing records, report output and offline behaviour after update.

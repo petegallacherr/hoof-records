@@ -1,8 +1,8 @@
-# Hoof Records 2.5.4 — IT Handover
+# Hoof Records 2.5.5 — IT Handover
 
 ## 1. Purpose
 
-This 2.5.4 release aligns the session and history farm-name headings with Archivo Narrow Bold and explicitly assigns Archivo to ordinary controls. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
+This 2.5.5 release increases app heading, control and instruction text sizes and stacks section instructions below full-width headings. It retains the 2.5.4 font assignments. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
 
 ### Brand palette
 

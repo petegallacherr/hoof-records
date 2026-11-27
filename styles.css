@@ -1418,3 +1418,60 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
 }
 /* Keep long text values in the proportional body face. */
 #metricLesion { font-family: var(--font-body); overflow-wrap: anywhere; }
+
+/* 2.5.5 — larger field text and full-width section headings. */
+.section-heading { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 5px; margin-bottom: 14px; }
+.section-heading h2 { width: 100%; font-size: 30px; line-height: 1.12; overflow-wrap: break-word; }
+.section-heading span { max-width: 100%; padding: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.45; overflow-wrap: break-word; }
+.hoof-plan-card .section-heading { margin-bottom: 8px; }
+.hoof-plan-card h3, .medicine-details h3, .side-card h3, .history-sessions-card h3, .summary-table-card h3 { font-size: 24px; line-height: 1.2; }
+.start-card label, .record-card label, .field-label { font-size: 18px; line-height: 1.35; }
+.cow-number-block label { font-size: 22px; }
+#sessionFarm { font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; }
+.session-strip > div:first-child { min-width: 0; }
+.session-strip small { font-size: 15px; overflow-wrap: anywhere; }
+.session-count { flex-shrink: 0; }
+.session-count span { font-size: 16px; }
+.foot-grid strong { font-size: 30px; line-height: 1.2; }
+.foot-grid span { font-size: 16px; line-height: 1.3; }
+.foot-grid button { min-height: 82px; }
+.choice-grid button { min-width: 0; min-height: 68px; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+.secondary-button, .danger-button { font-size: 18px; line-height: 1.25; padding-block: 8px; }
+.hoof-plan-note, .hoof-assignments-preview.empty, .hoof-assignment-meta, .auto-treatment-note, .withholding-note, .photo-help, .photo-empty, .history-sessions-note, .email-export-note, .privacy-note, .storage-status { font-size: 15px; line-height: 1.5; }
+.medicine-details select { font-size: 18px; }
+.history-session-main strong { font-size: 21px; }
+.history-session-main span, .metric-card span { font-size: 15px; }
+.bottom-nav button { font-size: 16px; }
+@media (max-width: 640px) {
+  .section-heading h2 { font-size: 28px; }
+  .section-heading { gap: 4px; margin-bottom: 12px; }
+  .section-block { margin-top: 26px; }
+  .hoof-plan-card h3, .medicine-details h3, .side-card h3, .history-sessions-card h3, .summary-table-card h3 { font-size: 22px; }
+  .choice-grid button { font-size: 17px; min-height: 64px; }
+  .foot-grid strong { font-size: 28px; }
+  .foot-grid span { font-size: 15px; }
+  .foot-grid button { min-height: 76px; }
+  .score { font-size: 30px; }
+  .secondary-button, .danger-button { font-size: 17px; }
+  .sticky-actions .secondary-button, .sticky-actions .primary-xl { font-size: 17px; line-height: 1.2; padding-inline: 8px; }
+  #sessionFarm { font-size: 24px; }
+  .session-count { gap: 5px; }
+  .session-count span { font-size: 15px; }
+  .cow-number-block input { font-size: 38px; }
+  #cowNumber::placeholder { font-size: clamp(24px, 8vw, 34px); }
+  .summary-header { flex-wrap: wrap; }
+  .history-toolbar, .summary-actions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .session-strip { gap: 8px; }
+  .session-count span { font-size: 14px; }
+  .session-count strong { font-size: 25px; }
+}
+@media (max-width: 420px) {
+  .outcome-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Keep the two opening-screen actions visually matched. */
+.start-action-button { font-size: 23px; line-height: 1.2; }
+@media (max-width: 420px) {
+  .start-action-button { font-size: 20px; padding-inline: 12px; }
+}

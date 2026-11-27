@@ -1,4 +1,4 @@
-HOOF RECORDS 2.5.4 — FONT CONSISTENCY
+HOOF RECORDS 2.5.5 — MOBILE READABILITY
 
 This package is intended to be handed to Vetlife IT as the production deployment candidate.
 
@@ -41,3 +41,10 @@ BRAND REFRESH
 - Session and history farm-name headings now use Archivo Narrow Bold.
 - Explicit body/control font defaults; numeric and label exceptions retained.
 - No data, clinical workflow or report changes.
+
+2.5.5 — Mobile readability
+
+- Larger headings, field labels, choice buttons and supporting text.
+- Full-width left-aligned section headings with instructions underneath.
+- Summary/history actions stack on phones.
+- Existing fonts, palette, reports, storage and recording logic retained.
