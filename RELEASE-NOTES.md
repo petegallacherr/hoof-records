@@ -1,4 +1,4 @@
-# Hoof Records 2.5.3 — Release Notes
+# Hoof Records 2.5.4 — Release Notes
 
 ## Release status
 
@@ -61,3 +61,10 @@ No intended changes were made to the approved report wording or clinical recordi
 - Removed the decorative taupe left border and its matching left padding from all app field labels.
 - Kept the existing typography, palette, clinical cues, input styling and both report layouts.
 - Bumped the app version and service-worker cache; no data or workflow changes.
+
+## 2.5.4 — Font consistency
+
+- Session banner and saved-session farm names now use Archivo Narrow Bold, matching other headings.
+- Explicit Archivo defaults for ordinary buttons and form controls, with existing IBM Plex Mono label and numeric roles retained.
+- Hoof codes in the assignment preview use IBM Plex Mono.
+- No changes to the palette, report layouts, storage or clinical workflow.

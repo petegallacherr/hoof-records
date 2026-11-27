@@ -1,4 +1,4 @@
-# Hoof Records 2.5.3
+# Hoof Records 2.5.4
 
 Vetlife IT handover release with Hooflife-aligned colours and typography.
 
@@ -32,3 +32,10 @@ Archivo Narrow Bold (headlines), Archivo (body and wordmark), IBM Plex Mono (lab
 ## 2.5.3 label cleanup
 
 Removed the decorative left border and matching padding from app field labels. Fonts, palette, Farmer Report and recording/storage behaviour are unchanged from 2.5.2.
+
+## 2.5.4 — Font consistency
+
+- Session banner and saved-session farm names now use Archivo Narrow Bold, matching other headings.
+- Explicit Archivo defaults for ordinary buttons and form controls, with existing IBM Plex Mono label and numeric roles retained.
+- Hoof codes in the assignment preview use IBM Plex Mono.
+- No changes to the palette, report layouts, storage or clinical workflow.

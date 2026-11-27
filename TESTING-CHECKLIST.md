@@ -1,4 +1,4 @@
-# Hoof Records 2.5.3 — Release Testing Checklist
+# Hoof Records 2.5.4 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -97,3 +97,11 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Farm, Mob, Operator, Cow number, medicine and Notes labels have no decorative left border or extra left padding.
 - [ ] Cow number label is centred; input borders, severity colours and report styling remain unchanged.
 - [ ] Update from 2.5.2 on the same URL, verify version 2.5.3 and confirm existing history and offline access.
+
+## 2.5.4 font consistency checks
+
+- [ ] Verify farm-name headings in the recording banner and saved-session list use Archivo Narrow Bold (700).
+- [ ] Verify ordinary buttons, wordmark, subtitle, text fields and drug selectors use Archivo.
+- [ ] Verify labels, hoof codes, severity buttons and numeric inputs use IBM Plex Mono.
+- [ ] Verify no decorative label borders return; check long farm names and phone/tablet layouts.
+- [ ] Update from 2.5.3 on the same URL; verify existing records and offline access.

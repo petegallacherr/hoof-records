@@ -1379,12 +1379,17 @@ textarea {
 }
 
 
-/* 2.5.2 typography — preserve existing dimensions, colours and touch targets. */
-h1, h2, h3, h4, h5, h6 {
+/* 2.5.4 typography — explicit roles for native controls and visual headings.
+   Preserve existing dimensions, colours and touch targets. */
+body, button, input, textarea, select {
+  font-family: var(--font-body);
+}
+option { font-family: inherit; }
+h1, h2, h3, h4, h5, h6, #sessionFarm, .history-session-main > strong {
   font-family: var(--font-heading);
   font-weight: 700;
 }
-.app-header h1, .brand-mark {
+.app-header h1, .brand-mark, #headerSubtitle, #sessionMeta {
   font-family: var(--font-body);
 }
 .app-header h1 { font-weight: 700; }
@@ -1396,7 +1401,7 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
   overflow-wrap: anywhere;
 }
 #cowNumber, input[type="number"], input[inputmode="numeric"],
-.score-grid button, .foot-grid strong, .session-count strong,
+.score-grid button, .foot-grid strong, .hoof-assignment-item strong, .session-count strong,
 .compact-summary > div > strong, #metricTotal, #metricAverage, #metricFoot,
 .history-photo-button {
   font-family: var(--font-mono);

@@ -1,4 +1,4 @@
-HOOF RECORDS 2.5.3 — CLEAN FIELD LABELS
+HOOF RECORDS 2.5.4 — FONT CONSISTENCY
 
 This package is intended to be handed to Vetlife IT as the production deployment candidate.
 
@@ -36,3 +36,8 @@ BRAND REFRESH
 - If the font provider is unavailable or blocked, system fallbacks keep the app usable.
 - Browser Farmer Report preview/print uses the same typography; direct Email / Share PDF retains its built-in fonts.
 - IT: allow the font origins in CSP or arrange approved self-hosting. See IT-HANDOVER.md.
+
+2.5.4 FONT CONSISTENCY
+- Session and history farm-name headings now use Archivo Narrow Bold.
+- Explicit body/control font defaults; numeric and label exceptions retained.
+- No data, clinical workflow or report changes.

@@ -1,8 +1,8 @@
-# Hoof Records 2.5.3 — IT Handover
+# Hoof Records 2.5.4 — IT Handover
 
 ## 1. Purpose
 
-This 2.5.3 release removes the decorative left border and matching padding from app field labels. It retains the 2.5.2 typography and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
+This 2.5.4 release aligns the session and history farm-name headings with Archivo Narrow Bold and explicitly assigns Archivo to ordinary controls. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
 
 ### Brand palette
 
