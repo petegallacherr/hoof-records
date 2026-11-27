@@ -1,8 +1,8 @@
-# Hoof Records 2.5.6 — IT Handover
+# Hoof Records 2.5.7 — IT Handover
 
 ## 1. Purpose
 
-This 2.5.6 release centres section headings and restores the taupe instruction highlights. The 2.5.5 release increases app heading, control and instruction text sizes and stacks section instructions below full-width headings. It retains the 2.5.4 font assignments. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
+This 2.5.7 release adds safe, explicit app updates. The 2.5.6 release centres section headings and restores the taupe instruction highlights. The 2.5.5 release increases app heading, control and instruction text sizes and stacks section instructions below full-width headings. It retains the 2.5.4 font assignments. It retains the 2.5.3 clean labels, 2.5.2 font roles and 2.5.1 Hooflife/company palette. It does not change the data schema, storage keys, report styling or recording workflow.
 
 ### Brand palette
 
@@ -103,7 +103,7 @@ Backups containing many photos can be large.
 
 ## 7. Offline behaviour
 
-`sw.js` precaches the application shell, CSS, JavaScript, logo, manifest and icons. Navigation attempts the network first and falls back to cached `index.html`; static assets use cache-first behaviour.
+`sw.js` precaches the application shell, CSS, JavaScript, logo, manifest and icons. Navigation uses the installed cached `index.html`; release-specific CSS/JS URLs are cached together. A newly staged worker waits for user approval or for all old clients to close.
 
 The app is intentionally usable offline after it has been successfully loaded/cached. Font caching is best-effort and does not block installation if the provider is unavailable. Before going into the field, open the updated app online, wait for fonts to load, reload, then test offline. The browser may evict caches under storage pressure.
 
@@ -168,9 +168,9 @@ Any production change to medicine defaults should be reviewed through the organi
 
 For each release:
 
-1. Update `appVersion` in `config.js` and visible version text.
+1. Update `appVersion` in `config.js`, `VERSION`, the HTML title/visible version and all `?v=` asset URLs in `index.html` to the same release.
 2. Increment `DATA_SCHEMA_VERSION` only if the stored data structure changes, and add migration code.
-3. Change the service-worker `CACHE` name.
+3. Update `RELEASE` in `sw.js` to the same release (the scoped cache name and core asset URLs derive from it). Publish the complete package in one commit, including VERSION; verify CDN propagation.
 4. Run `node --check app.js` and the release smoke checks.
 5. Test offline startup, save/undo, report preview, shared PDF, History, photo viewing/sharing, Backup/Restore, and PWA update behaviour on a real target phone.
 
@@ -183,3 +183,12 @@ Current release has no MINDA integration, server database, cloud photo storage, 
 - Centre section and card headings to match the Cow number alignment.
 - Restore the taupe (#bcaa9b) instruction highlights underneath the headings, with dark text.
 - Retain 2.5.5 font sizes, layout, clinical logic, storage and Farmer Report.
+
+## 2.5.7 — App update reliability
+
+- Start screen shows the running app version and Check for updates / Update now controls.
+- Checks at startup, on reconnection, when returning to the foreground (30-second throttle), and every five minutes while visible. A new release is staged in a separate Cache Storage cache before activation.
+- Update now is available only on the start screen. Finish the current session and return to the start screen first; complete any report sharing before updating. Other open tabs are not automatically reloaded. Close other Hoof Records tabs before updating where practical.
+- HTML, CSS and JavaScript use matching release identifiers. Controlled navigation serves the installed shell rather than mixing network HTML with stale cached scripts. The worker checks the published VERSION and matching HTML/config markers before installation. The worker script bypasses the browser HTTP cache for update checks.
+- No changes to recording logic, medicine defaults, saved records, sessions, photo DB, storage keys, or report appearance. Do not clear app storage or uninstall to update.
+- First migration from 2.5.6 or earlier: open the same hosted URL online in the browser that installed the app, refresh, and check that the start screen shows 2.5.7. Older installed versions do not have the new controls until they load this release. CDN propagation or browser restrictions may delay an update.

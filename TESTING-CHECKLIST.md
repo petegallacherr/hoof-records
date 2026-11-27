@@ -1,4 +1,4 @@
-# Hoof Records 2.5.6 — Release Testing Checklist
+# Hoof Records 2.5.7 — Release Testing Checklist
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -116,3 +116,18 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 
 - [ ] Check centred recording headings and taupe instruction pills at narrow phone and tablet widths.
 - [ ] Verify instructions wrap without displacing headings; confirm data and offline access remain intact.
+
+## 2.5.7 — App update reliability
+
+- Start screen shows the running app version and Check for updates / Update now controls.
+- Checks at startup, on reconnection, when returning to the foreground (30-second throttle), and every five minutes while visible. A new release is staged in a separate Cache Storage cache before activation.
+- Update now is available only on the start screen. Finish the current session and return to the start screen first; complete any report sharing before updating. Other open tabs are not automatically reloaded. Close other Hoof Records tabs before updating where practical.
+- HTML, CSS and JavaScript use matching release identifiers. Controlled navigation serves the installed shell rather than mixing network HTML with stale cached scripts. The worker checks the published VERSION and matching HTML/config markers before installation. The worker script bypasses the browser HTTP cache for update checks.
+- No changes to recording logic, medicine defaults, saved records, sessions, photo DB, storage keys, or report appearance. Do not clear app storage or uninstall to update.
+- First migration from 2.5.6 or earlier: open the same hosted URL online in the browser that installed the app, refresh, and check that the start screen shows 2.5.7. Older installed versions do not have the new controls until they load this release. CDN propagation or browser restrictions may delay an update.
+
+- [ ] Upgrade an existing 2.5.6 installation with saved sessions/photos on the same origin. Confirm version and data remain.
+- [ ] Publish a test newer release on a test origin; check automatically and manually, verify waiting notification and update from start screen.
+- [ ] Keep a cow form open in another tab; ensure no automatic reload while recording.
+- [ ] Confirm incomplete releases fail staging without breaking current offline use.
+- [ ] Test offline startup and reconnect on both Samsung A55 and S24, including installed home-screen apps.

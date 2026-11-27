@@ -22,7 +22,7 @@ function loadBrandFonts(doc = document) {
   link.href = CONFIG.brand.fontStylesheetUrl;
   doc.head.appendChild(link);
 }
-const REPORT_STYLESHEET_URL = new URL("./report.css", window.location.href).href;
+const REPORT_STYLESHEET_URL = new URL(`./report.css?v=${APP_VERSION}`, window.location.href).href;
 const VETLIFE_LOGO_PDF_WIDTH = CONFIG.brand.logoWidth;
 const VETLIFE_LOGO_PDF_HEIGHT = CONFIG.brand.logoHeight;
 
@@ -665,6 +665,7 @@ function showScreen(id) {
 
   if (id === "summaryScreen") renderSummary();
   if (id === "historyScreen") renderHistory();
+  document.dispatchEvent(new Event("hoof-screen-change"));
 }
 
 function setSingleChoice(groupName, value) {
@@ -2748,8 +2749,130 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredIns
 installAppBtn?.addEventListener("click",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;}else{alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?"In Safari, tap Share, then Add to Home Screen.":"Open your browser menu and choose Install app or Add to Home screen.");}});
 window.addEventListener("appinstalled",()=>installAppBtn?.classList.add("hidden"));
 window.addEventListener("load", () => {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
-  }
+  initialiseAppUpdates();
   loadBrandFonts();
 });
+
+// 2.5.7 — explicit, non-destructive application-shell updates.
+// Registration updates are independent of localStorage and IndexedDB.
+async function initialiseAppUpdates() {
+  const status = byId("appUpdateStatus");
+  const check = byId("checkAppUpdateBtn");
+  const apply = byId("applyAppUpdateBtn");
+  const notice = byId("updateSessionNotice");
+  byId("appReleaseVersion").textContent = APP_VERSION;
+  if (!("serviceWorker" in navigator)) {
+    status.textContent = "App updates are managed by your browser.";
+    check.disabled = true;
+    return;
+  }
+
+  let registration;
+  let busy = false;
+  let applying = false;
+  let reloadNeeded = false;
+  let controller = navigator.serviceWorker.controller;
+  let lastCheck = 0;
+  let watching = false;
+  const observed = new WeakSet();
+  const onStart = () => byId("startScreen").classList.contains("active") && !state.activeSession;
+  const ready = () => Boolean(registration?.waiting || reloadNeeded);
+
+  function renderUpdate() {
+    const available = ready();
+    apply.classList.toggle("hidden", !available);
+    apply.disabled = applying;
+    check.disabled = busy || applying;
+    byId("startSessionBtn").disabled = applying;
+    byId("viewPreviousSessionsBtn").disabled = applying;
+    notice.classList.toggle("hidden", !available || onStart());
+    notice.textContent = available ? "App update ready. Finish your session and return to the start screen to update." : "";
+    if (available && !applying) status.textContent = "Update ready. Saved records and photos will stay on this device.";
+  }
+
+  function watchWorker(worker) {
+    if (!worker || observed.has(worker)) return;
+    observed.add(worker);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "installed" && registration.waiting) renderUpdate();
+      if (worker.state === "redundant" && !ready() && !applying) status.textContent = "Update could not be prepared. Try again when online.";
+      if (worker.state === "activated" && !ready() && !applying) status.textContent = "App ready for offline use.";
+    });
+  }
+
+  function workerRelease(worker) {
+    return new Promise(resolve => {
+      if (!worker) return resolve(null);
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => { channel.port1.close(); resolve(null); }, 1200);
+      channel.port1.onmessage = event => { clearTimeout(timer); channel.port1.close(); resolve(event.data); };
+      try { worker.postMessage({ type: "GET_RELEASE" }, [channel.port2]); }
+      catch (error) { clearTimeout(timer); channel.port1.close(); resolve(null); }
+    });
+  }
+
+  async function checkForUpdates() {
+    if (busy || applying) return;
+    if (ready()) { renderUpdate(); return; }
+    busy = true;
+    lastCheck = Date.now();
+    status.textContent = "Checking for updates…";
+    renderUpdate();
+    try {
+      registration ||= await navigator.serviceWorker.getRegistration("./sw.js");
+      if (!navigator.onLine && !registration) { status.textContent = "Offline — connect to check for updates."; return; }
+      if (navigator.onLine && (!registration || registration.updateViaCache !== "none")) {
+        registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+      }
+      if (!watching) {
+        registration.addEventListener("updatefound", () => watchWorker(registration.installing));
+        watching = true;
+      }
+      watchWorker(registration.installing);
+      if (navigator.onLine && !registration.waiting) await registration.update();
+      watchWorker(registration.installing);
+      const version = await workerRelease(navigator.serviceWorker.controller);
+      if (version && version !== APP_VERSION) reloadNeeded = true;
+      if (!ready()) status.textContent = registration.installing ? "Preparing app update…" : !navigator.onLine ? "Offline — connect to check for updates." : "No newer update detected.";
+    } catch (error) {
+      console.warn("App update check failed", error);
+      status.textContent = "Could not check for updates. Keep using the app and try again when online.";
+    } finally {
+      busy = false;
+      renderUpdate();
+    }
+  }
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    const previous = controller;
+    controller = navigator.serviceWorker.controller;
+    if (applying && onStart()) { location.reload(); return; }
+    // Another tab may have activated a worker. Never reload this recording session automatically.
+    if (previous && previous !== controller) reloadNeeded = true;
+    renderUpdate();
+  });
+  apply.addEventListener("click", () => {
+    if (!onStart() || !ready() || applying) return;
+    if ((byId("farmInput").value.trim() || byId("mobInput").value.trim()) && !confirm("Update now? Unsaved start-screen details will be cleared. Saved records and photos are kept.")) return;
+    applying = true;
+    status.textContent = "Applying update…";
+    renderUpdate();
+    if (!registration?.waiting) { location.reload(); return; }
+    registration.waiting.postMessage({ type: "ACTIVATE_UPDATE" });
+    // If activation stalls, allow another attempt rather than clearing browser storage.
+    setTimeout(() => {
+      if (!applying) return;
+      applying = false;
+      renderUpdate();
+      status.textContent = "Update is taking longer than expected. Try again or reopen the app online.";
+    }, 15000);
+  });
+  check.addEventListener("click", () => checkForUpdates());
+  document.addEventListener("hoof-screen-change", renderUpdate);
+  window.addEventListener("online", () => checkForUpdates());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - lastCheck > 30000) checkForUpdates();
+  });
+  setInterval(() => { if (!document.hidden) checkForUpdates(); }, 5 * 60 * 1000);
+  await checkForUpdates();
+}
