@@ -1,11 +1,17 @@
-const RELEASE = "2.5.11";
+const RELEASE = "2.5.12";
+importScripts(`./report-config.js?v=${RELEASE}`);
+const reportSettings = globalThis.HOOF_RECORDS_REPORT_CONFIG;
+if (reportSettings.release !== RELEASE || !reportSettings.profiles[reportSettings.activeProfile]) throw new Error("Report profile release mismatch");
+const reportLogos = Object.values(reportSettings.profiles).map(profile => profile.logoPath);
+if (reportLogos.some(path => typeof path !== "string" || !/^\.\/[a-zA-Z0-9_./-]+\.jpe?g$/i.test(path) || path.split("/").includes(".."))) throw new Error("Report logos must be local JPEG assets");
 const CACHE_PREFIX = `hoof-records-shell:${self.registration.scope}:`;
 const CACHE = CACHE_PREFIX + RELEASE;
 const CORE_FILES = [
   `./brand-fonts.css?v=${RELEASE}`,
   "./index.html", `./styles.css?v=${RELEASE}`, `./report.css?v=${RELEASE}`,
   `./config.js?v=${RELEASE}`, `./app.js?v=${RELEASE}`,
-  "./manifest.webmanifest", "./vetlife-logo.jpg", "./icon-192.png", `./icon-192.png?v=${RELEASE}`,
+  ...["report-config", "report-data", "report", "report-pdf"].map(name => `./${name}.js?v=${RELEASE}`),
+  ...new Set(reportLogos), "./manifest.webmanifest", "./icon-192.png", `./icon-192.png?v=${RELEASE}`,
   "./icon-512.png", `./icon-512.png?v=${RELEASE}`, "./icon-maskable-512.png", `./icon-maskable-512.png?v=${RELEASE}`, "./apple-touch-icon.png", `./apple-touch-icon.png?v=${RELEASE}`
 ];
 const scoped = path => new URL(path, self.registration.scope).href;
@@ -23,6 +29,7 @@ self.addEventListener("install", event => {
       if (!html.includes(`./app.js?v=${RELEASE}`) || !html.includes(`./styles.css?v=${RELEASE}`) || !config.includes(`appVersion: "${RELEASE}"`)) {
         throw new Error("Release assets do not match");
       }
+      if (!["report-config", "report-data", "report", "report-pdf"].every(name => html.includes(`./${name}.js?v=${RELEASE}`))) throw new Error("Report scripts do not match release");
       if (!html.includes(`./brand-fonts.css?v=${RELEASE}`)) throw new Error("Missing typography stylesheet");
     } catch (error) {
       await caches.delete(CACHE);

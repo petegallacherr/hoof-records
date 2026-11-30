@@ -1,0 +1,45 @@
+# Hoof Records 2.5.12 — report customisation for IT
+
+## Separation of responsibilities
+
+| File | Purpose |
+|---|---|
+| `report-config.js` | Approved clinic profiles, active deployment profile, JPEG logo path and dimensions, title/subtitle, optional contact line |
+| `report-data.js` | Shared clinical counts, follow-up selection and medicine/withholding data; no layout |
+| `report.js` | HTML report sections and order; opens printable preview |
+| `report.css` | Browser preview and printed letterhead layout, colours, typography, margins |
+| `report-pdf.js` | Direct Email / Share PDF drawing commands, logo placement, headings, tables, pagination |
+| `app.js` | Recording, storage and selection of session; launches and shares reports |
+| `sw.js` | Offline precache of all report scripts and configured logo paths |
+
+The default Vetlife report is unchanged. No alternative official clinic assets were provided, so no other clinic profile is enabled or invented. App branding remains independent of report branding.
+
+## Add a new clinic
+
+1. Obtain permission to use the official clinic logo and approved letterhead. Export an RGB JPEG (not PNG renamed to JPG), ideally with a white background; retain its original aspect ratio. Put it inside the app, e.g. `logos/clinic-a.jpg`.
+2. Open `report-config.js`. Add a new key inside `profiles` using the existing Vetlife object as a model. Replace the example values below with the actual approved data.
+
+```js
+clinicA: Object.freeze({
+  clinicName: "Example Clinic", // Replace with approved name
+  logoPath: "./logos/clinic-a.jpg",
+  logoWidth: 600,  // Actual image width in pixels
+  logoHeight: 200, // Actual image height in pixels
+  title: "Hoof Trimming Report",
+  subtitle: "Session findings and treatment record",
+  letterheadLine: "Example contact line" // Optional, keep short for PDF
+})
+```
+
+3. Set `activeProfile: "clinicA"` for that deployment, retaining the existing Vetlife profile if needed. Both report methods use the selected profile. All configured logo files must be present even if not selected, as they are precached. Use only relative local JPEG paths without parent traversal. There is no separate manual logo list to maintain in `sw.js`.
+4. For a new design, edit `report.js` and `report.css` for browser/print; edit `report-pdf.js` for the direct email/share layout. The PDF renderer currently uses built-in Helvetica and fixed positions. Keep report titles/contact lines short and verify they fit the header, including continuation pages. PDF text has the original ASCII-only limitation. Both output paths should retain the medicine and withholding table, follow-ups, complete records and important note. Do not add management advice to this report or change recorded medicine defaults as part of a visual redesign.
+5. Increment the release consistently in `config.js`, `report-config.js`, `sw.js`, `VERSION`, `index.html`, `manifest.webmanifest` and the release identification/notice, and regenerate checksums. Publish all files together on the existing approved HTTPS base. For a new hosting address, IT must first configure the approved deployment base and plan backup/restore, since browser storage is origin-scoped.
+6. Test new and previous sessions in both Print / Save PDF and Email / Share PDF, including offline startup and report creation, all medicines, multiple hooves, long names/notes and multipage reports. Check both phone and A4 print layout. Test backup and restore. Sign off the clinic letterhead before deployment.
+
+## Current scope and future clinic selection
+
+This is configuration-based branding, not a staff-facing clinic selector. Reports re-generated from history currently use the active deployment profile, not a profile recorded at the time of treatment. Do not change the active clinic on a shared recording installation if historical reports need their original letterhead. For shared Comhla installations, implement an explicit clinic selection stored with each session (and an agreed legacy-session default), then resolve report branding from that saved identifier. Establish access controls and data ownership with IT before introducing shared hosting or clinic accounts. This release intentionally does not add accounts or change the data schema.
+
+## Verification for this refactor
+
+Default report HTML and raw PDF output were identical to 2.5.11 except release-version strings for three synthetic fixtures, including a 50-cow multipage report, legacy hoof/outcome fields, multiple hoof lesions, photo references, notes, missing dose and nil withholding. A synthetic alternate JPEG profile verified both output titles, logo geometry and contact line. A simulated service-worker installation verified all report scripts and the default logo are present and precached. No test clinic assets are included. Live device/offline service-worker and share testing remain required.

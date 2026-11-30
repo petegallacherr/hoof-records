@@ -1,4 +1,9 @@
-# Hoof Records 2.5.11
+# Hoof Records 2.5.12
+
+## 2.5.12 — Modular reports & clinic branding
+
+Built from the 2.5.11 Neutral Branding release. Current default is the existing Vetlife report with the same visual structure and clinical content. The HTML/print renderer (`report.js`), direct PDF renderer (`report-pdf.js`) and shared calculations (`report-data.js`) are separated from `app.js`. IT can configure clinic logos, title, subtitle and optional letterhead line in `report-config.js`. One approved clinic profile is selected per deployment; there is no operator-facing clinic switcher or session-level clinic identifier yet. All configured local JPEG logos and report scripts are precached. See `REPORT-CUSTOMISATION.md` for the exact workflow. No build step, external font requests or storage migration. Existing treatment order, app identity, IP safeguards and encrypted backups are retained. Finish sessions and verify a backup before updating.
+
 
 ## 2.5.11 — Neutral branding
 
@@ -27,7 +32,8 @@ Recommended: serve it as a normal authenticated page/path rather than inside an 
 - `styles.css` — application styling
 - `report.css` — printable Farmer Report styling
 - `config.js` — release/storage/medicine configuration
-- `app.js` — application behaviour and report generation
+- `app.js` — application behaviour and report launch/share controls
+- `report-config.js`, `report-data.js`, `report.js`, `report-pdf.js` — clinic profiles, report data and both renderers
 - `sw.js` — offline cache/service worker
 - `manifest.webmanifest` — PWA manifest
 - `vetlife-logo.jpg` — report branding

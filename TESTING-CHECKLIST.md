@@ -1,6 +1,17 @@
-# Hoof Records 2.5.11 — Release Testing Checklist
+# Hoof Records 2.5.12 — Release Testing Checklist
 
-## 2.5.11 — Neutral branding
+## 2.5.12 — Modular reports & clinic branding
+
+Built from the 2.5.11 Neutral Branding release. Current default is the existing Vetlife report with the same visual structure and clinical content. The HTML/print renderer (`report.js`), direct PDF renderer (`report-pdf.js`) and shared calculations (`report-data.js`) are separated from `app.js`. IT can configure clinic logos, title, subtitle and optional letterhead line in `report-config.js`. One approved clinic profile is selected per deployment; there is no operator-facing clinic switcher or session-level clinic identifier yet. All configured local JPEG logos and report scripts are precached. See `REPORT-CUSTOMISATION.md` for the exact workflow. No build step, external font requests or storage migration. Existing treatment order, app identity, IP safeguards and encrypted backups are retained. Finish sessions and verify a backup before updating.
+
+
+- [x] Default HTML and PDF output matched 2.5.11 apart from release version for sample, empty-breakdown and 50-cow fixtures.
+- [x] Alternate test profile generated its own PDF title, contact line and aspect-correct JPEG.
+- [ ] Verify both report outputs and offline logo availability on a real phone.
+- [ ] Verify saved-session report re-sharing, encrypted backup/restore, version updates and recording on target devices.
+- [ ] Before a new clinic goes live, check the actual approved letterhead and all historical report reprints.
+
+## 2.5.11 — Neutral branding (historical)
 
 Built from the direct-upload 2.5.10 release plus the operator’s treatment-button placement change. Launcher, maskable, browser and Apple touch icons retain the original artwork, with ash charcoal (#3b3e40) and warm cream (#f2ede0). Versioned icon URLs and offline precache entries support refreshing icon assets; installed launchers may retain an older icon until the browser applies a manifest update. The manifest identity, start URL, scope and approved hosting address are unchanged. Normal precedes Trim; all treatment identifiers and clinical logic are unchanged. The Vetlife Farmer Report logo, system-only fonts, encrypted backups, storage keys, schema and update controls are unchanged. No preparation script is required. Finish active sessions and verify a backup before updating. Do not uninstall or clear site data to refresh the launcher icon. Live device testing is still required.
 

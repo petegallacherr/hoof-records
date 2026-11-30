@@ -1,4 +1,9 @@
-# Hoof Records 2.5.11 — IT Handover
+# Hoof Records 2.5.12 — IT Handover
+
+## 2.5.12 — Modular reports & clinic branding
+
+Built from the 2.5.11 Neutral Branding release. Current default is the existing Vetlife report with the same visual structure and clinical content. The HTML/print renderer (`report.js`), direct PDF renderer (`report-pdf.js`) and shared calculations (`report-data.js`) are separated from `app.js`. IT can configure clinic logos, title, subtitle and optional letterhead line in `report-config.js`. One approved clinic profile is selected per deployment; there is no operator-facing clinic switcher or session-level clinic identifier yet. All configured local JPEG logos and report scripts are precached. See `REPORT-CUSTOMISATION.md` for the exact workflow. No build step, external font requests or storage migration. Existing treatment order, app identity, IP safeguards and encrypted backups are retained. Finish sessions and verify a backup before updating.
+
 
 ## 2.5.11 — Neutral branding
 
@@ -39,7 +44,7 @@ The release deliberately remains a no-build static application:
 
 - HTML: `index.html`
 - CSS: `styles.css`, `report.css`
-- JavaScript: `config.js`, `app.js`
+- JavaScript: `config.js`, `app.js`, `report-config.js`, `report-data.js`, `report.js`, `report-pdf.js`
 - PWA: `manifest.webmanifest`, `sw.js`
 - Assets: Vetlife logo and install icons
 
@@ -51,7 +56,7 @@ There are no npm packages, framework dependencies, API keys or external JavaScri
 - Body and wordmark: Archivo
 - Labels, scores and numeric fields: IBM Plex Mono
 
-The app and browser report load local WOFF2 faces via brand-fonts.css. The release preparation tool obtains the public Fontsource packages once on the deployment computer, preserving their SIL OFL license files. Latin and Latin Extended subsets include Māori macrons. Phones never contact the font provider. The deployment ZIP must contain all eight fonts; a missing or invalid asset prevents the new service worker from activating.
+The current no-preparation release uses locally installed brand fonts where available and system fallbacks otherwise. `brand-fonts.css` defines the stacks. No font binaries or external font downloads are required. Earlier font preparation instructions are historical.
 
 ## 3. Hosting
 
@@ -147,10 +152,10 @@ CSP should be tested against the final authenticated host rather than assumed fr
 
 There are two presentation paths using the same stored data:
 
-- Farmer Report preview/print: generated HTML using `report.css`
-- Email/Share Farmer Report: client-side PDF generated in `app.js`
+- Farmer Report preview/print: generated HTML in `report.js` using `report.css`
+- Email/Share Farmer Report: client-side PDF generated in `report-pdf.js`
 
-The PDF includes the Vetlife JPEG from `vetlife-logo.jpg`; it is fetched locally and embedded into the generated PDF. The logo is also service-worker precached for offline report creation.
+The default PDF includes the Vetlife JPEG from `vetlife-logo.jpg`; `report-config.js` supplies the active clinic logo, and all configured logos are precached.
 
 Browser preview/print uses the new typography when fonts are available. The separate direct Email/Share PDF generator continues to use its existing built-in PDF fonts; no font embedding or report-layout changes were made in 2.5.2.
 
@@ -181,8 +186,8 @@ For each release:
 
 1. Update `appVersion` in `config.js`, `VERSION`, the HTML title/visible version and all `?v=` asset URLs in `index.html` to the same release.
 2. Increment `DATA_SCHEMA_VERSION` only if the stored data structure changes, and add migration code.
-3. Update `RELEASE` in `sw.js` to the same release (the scoped cache name and core asset URLs derive from it). Publish the complete package in one commit, including VERSION; verify CDN propagation.
-4. Run `node --check app.js` and the release smoke checks.
+3. Update `release` in `report-config.js` and `RELEASE` in `sw.js` to the same release (the scoped cache name and core asset URLs derive from it). Publish the complete package in one commit, including VERSION; verify CDN propagation.
+4. Run `node --check` on every JavaScript file and the release smoke checks.
 5. Test offline startup, save/undo, report preview, shared PDF, History, photo viewing/sharing, Backup/Restore, and PWA update behaviour on a real target phone.
 
 ## 14. No external integrations
