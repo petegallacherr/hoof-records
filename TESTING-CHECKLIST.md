@@ -1,4 +1,11 @@
-# Hoof Records 2.5.7 — Release Testing Checklist
+# Hoof Records 2.5.10 — Release Testing Checklist
+
+## 2.5.10 — No-preparation deployment (system-font fallback)
+
+This is an upload-ready release built from 2.5.9. No CMD, PowerShell, font downloads, or build step are required. The exact brand faces are used only if already installed on the device; otherwise system fonts are used. No web fonts are requested. The offline service worker no longer requires missing font binaries. The 2.5.8/2.5.9 preparation instructions below are historical, not applicable to this release. All IP safeguards, encrypted backups, approved host, update controls, clinical logic and storage keys remain as in 2.5.9. Direct PDF fonts remain unchanged. Finish active sessions and make a verified backup before updating. Upload all files to the existing site, check for updates, and test offline. Actual phone and live update testing remains required.
+
+## Prior release documentation (historical)
+
 
 Use a target phone/tablet as well as a desktop browser. Complete this checklist on the final IT-hosted HTTPS URL before production sign-off.
 
@@ -88,9 +95,9 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Labels, scores, cow numbers, dose/withholding values and numeric summaries use IBM Plex Mono.
 - [ ] Long labels and table headings wrap without clipping on target phones/tablets.
 - [ ] Open online, reload after the service worker is active, then go offline and verify cached fonts and recording.
-- [ ] Block font-provider requests in a fresh browser profile; app still opens and records with readable fallbacks.
+- [ ] Verify no requests to Google Fonts or other external font origins, both on app and report.
 - [ ] Farmer Report preview/print uses the new fonts when available; direct Email / Share PDF remains unchanged.
-- [ ] Verify final hosting CSP allows approved font requests or configure approved self-hosting.
+- [ ] Verify final hosting CSP allows same-origin font requests.
 
 ## 2.5.3 clean field label checks
 
@@ -131,3 +138,25 @@ Use a target phone/tablet as well as a desktop browser. Complete this checklist 
 - [ ] Keep a cow form open in another tab; ensure no automatic reload while recording.
 - [ ] Confirm incomplete releases fail staging without breaking current offline use.
 - [ ] Test offline startup and reconnect on both Samsung A55 and S24, including installed home-screen apps.
+
+## 2.5.8 — Local fonts and startup
+
+- Keep existing typography, sizes, palette and layout. Local WOFF2 fonts for app and browser report, with Latin and Latin Extended subsets.
+- No external font runtime requests. Require valid font assets in the staged offline shell.
+- Defer automatic startup update check until after first frame plus one second; manual check remains available immediately after load.
+- Recording logic, storage schema/keys, photo database and direct Email / Share PDF generator unchanged.
+- Upload only the completed deployment ZIP created by the preparation tool (not the source kit). Verify online and offline on A55 and S24.
+
+- [ ] Prepare deployment ZIP successfully, confirm eight WOFF2 assets and three license files.
+- [ ] Apply update from 2.5.7 with existing saved records; verify history and photos.
+- [ ] Compare cold start times online/offline on A55 and S24; check computed font faces and macrons.
+- [ ] Verify no third-party font requests; confirm missing font stops update installation.
+
+
+## 2.5.9 — IP and data protection
+- Approved base is the existing GitHub Pages URL, exact origin and path. IT must add new approved bases in config.js before a hosting migration. A copied installation cannot start a new session without editing the guard. Existing active sessions and recovery tools remain available. This is a deterrent, not server-side access control.
+- Release fingerprint HR-259-NZ-7F39C2A1 and neutral proprietary notice; ownership/licensing arrangements remain to be agreed. Do not apply this notice to third-party font licenses.
+- Full device backups now require a password and use Web Crypto AES-256-GCM, random 96-bit IV and 128-bit salt, PBKDF2-SHA256 (600,000 iterations). No stored password, recovery key or network transmission. Existing plaintext backups can still be restored. Wrong password or tampering fails before restore. CSV/PDF/photo exports and live browser storage are NOT encrypted by this feature. Existing restore replaces records and photos; back up current data first.
+- No storage keys/schema changes. No tracking, punitive code, or automatic data deletion. PIN and obfuscation deferred for IT review; static source and live data remain accessible to a determined person with device/source access.
+- Test on approved URL with sample records: encrypted backup, wrong password, correct password, cancel, tampered file, legacy backup, photos, offline reopen, and ordinary CSV/PDF exports. On an unapproved test URL confirm warning and disabled Start session; confirm existing recovery remains available. Test large photo backups on each phone before production.
+- Use Prepare-2.5.9.cmd in the outer preparation kit before deploying. Font assets and licenses are required for offline staging.

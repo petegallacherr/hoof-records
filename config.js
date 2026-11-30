@@ -1,8 +1,12 @@
-// Hoof Records 2.5.7 release configuration.
+// Hoof Records 2.5.10 release configuration.
 // IT can review medicine defaults and storage identifiers here without searching app.js.
 window.HOOF_RECORDS_CONFIG = Object.freeze({
-  appVersion: "2.5.7",
+  appVersion: "2.5.10",
   dataSchemaVersion: 1,
+  deployment: Object.freeze({
+    approvedBases: Object.freeze(["https://petegallacherr.github.io/hoof-records/"]),
+    releaseFingerprint: "HR-2510-NZ-4D7B2E90"
+  }),
 
   storageKeys: Object.freeze({
     records: "hoofRecordsV2Records",
@@ -24,7 +28,7 @@ window.HOOF_RECORDS_CONFIG = Object.freeze({
   }),
 
   brand: Object.freeze({
-    fontStylesheetUrl: "https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Archivo+Narrow:wght@700&family=IBM+Plex+Mono:wght@400;700&display=swap",
+    fontStylesheetUrl: "./brand-fonts.css",
     logoUrl: "./vetlife-logo.jpg",
     logoWidth: 295,
     logoHeight: 128,

@@ -3,6 +3,11 @@ if (!CONFIG) throw new Error("Hoof Records configuration did not load.");
 
 const APP_VERSION = CONFIG.appVersion;
 const DATA_SCHEMA_VERSION = CONFIG.dataSchemaVersion;
+const APPROVED_DEPLOYMENT = CONFIG.deployment.approvedBases.some(base => {
+  const approved = new URL(base);
+  return window.location.origin === approved.origin &&
+    [approved.pathname, approved.pathname + "index.html"].includes(window.location.pathname);
+});
 const KEYS = CONFIG.storageKeys;
 const PHOTO_DB_NAME = CONFIG.photoDb.name;
 const PHOTO_DB_VERSION = CONFIG.photoDb.version;
@@ -11,17 +16,7 @@ const MAX_PHOTOS_PER_COW = CONFIG.photos.maxPerCow;
 const MAX_PHOTO_LONG_SIDE = CONFIG.photos.maxLongSide;
 const PHOTO_JPEG_QUALITY = CONFIG.photos.jpegQuality;
 const VETLIFE_LOGO_URL = new URL(CONFIG.brand.logoUrl, window.location.href).href;
-// Load optional web fonts asynchronously so the recording UI never waits for them.
-function loadBrandFonts(doc = document) {
-  if (doc.getElementById("brandFonts")) return;
-  const link = doc.createElement("link");
-  link.id = "brandFonts";
-  link.rel = "stylesheet";
-  link.crossOrigin = "anonymous";
-  link.referrerPolicy = "no-referrer";
-  link.href = CONFIG.brand.fontStylesheetUrl;
-  doc.head.appendChild(link);
-}
+const BRAND_STYLESHEET_URL = new URL(`${CONFIG.brand.fontStylesheetUrl}?v=${APP_VERSION}`, window.location.href).href;
 const REPORT_STYLESHEET_URL = new URL(`./report.css?v=${APP_VERSION}`, window.location.href).href;
 const VETLIFE_LOGO_PDF_WIDTH = CONFIG.brand.logoWidth;
 const VETLIFE_LOGO_PDF_HEIGHT = CONFIG.brand.logoHeight;
@@ -271,6 +266,77 @@ async function renderStorageStatus() {
   status.textContent = `${recordCount} cow record${recordCount === 1 ? "" : "s"} · ${photoCountStored} stored photo${photoCountStored === 1 ? "" : "s"}${estimateText}`;
 }
 
+// Full backups are encrypted locally; no passwords or keys are stored or transmitted.
+const BACKUP_KDF_ROUNDS = 600000;
+const BACKUP_CONTEXT = "hoof-records-encrypted-backup-v1";
+function bytesToBase64(bytes) {
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += 16384) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 16384)));
+  return btoa(chunks.join(""));
+}
+function base64ToBytes(value) {
+  if (typeof value !== "string") throw new Error("Invalid backup encoding");
+  const raw = atob(value);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+async function deriveBackupKey(password, salt) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:BACKUP_KDF_ROUNDS, hash:"SHA-256"}, material, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+}
+async function encryptBackup(payload, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveBackupKey(password, salt);
+  const encrypted = await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:new TextEncoder().encode(BACKUP_CONTEXT)}, key, new TextEncoder().encode(JSON.stringify(payload)));
+  return {kind:"hoof-records-encrypted-backup", version:1, kdf:"PBKDF2-SHA256", iterations:BACKUP_KDF_ROUNDS, cipher:"AES-256-GCM", salt:bytesToBase64(salt), iv:bytesToBase64(iv), ciphertext:bytesToBase64(new Uint8Array(encrypted))};
+}
+async function decryptBackup(envelope, password) {
+  if (envelope.version !== 1 || envelope.kdf !== "PBKDF2-SHA256" || envelope.iterations !== BACKUP_KDF_ROUNDS || envelope.cipher !== "AES-256-GCM") throw new Error("Unsupported backup format");
+  const salt = base64ToBytes(envelope.salt), iv = base64ToBytes(envelope.iv), ciphertext = base64ToBytes(envelope.ciphertext);
+  if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error("Invalid backup envelope");
+  const key = await deriveBackupKey(password, salt);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv, additionalData:new TextEncoder().encode(BACKUP_CONTEXT)}, key, ciphertext);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function requestBackupPassword(creating) {
+  const dialog = byId("backupPasswordDialog"), form = byId("backupPasswordForm");
+  const first = byId("backupPassword"), second = byId("backupPasswordConfirm"), error = byId("backupPasswordError");
+  if (!window.isSecureContext || !globalThis.crypto?.subtle || typeof dialog.showModal !== "function") {
+    alert("Encrypted backups require a supported browser and secure HTTPS connection. No data was changed.");
+    return Promise.resolve(null);
+  }
+  byId("backupPasswordTitle").textContent = creating ? "Create encrypted backup" : "Unlock encrypted backup";
+  byId("backupPasswordHelp").textContent = creating ? "Use a unique passphrase of at least 12 characters. Store it in an approved password manager; there is no recovery key." : "Enter the password used when this backup was created.";
+  byId("backupPasswordConfirmWrap").classList.toggle("hidden", !creating);
+  first.value = second.value = error.textContent = "";
+  return new Promise(resolve => {
+    let answer = null;
+    const submit = event => {
+      event.preventDefault();
+      if (creating && (first.value.length < 12 || first.value !== second.value)) {
+        error.textContent = "Use at least 12 characters and make sure both passwords match.";
+        return;
+      }
+      if (!first.value) return;
+      answer = first.value;
+      dialog.close();
+    };
+    const cancel = () => dialog.close();
+    const close = () => {
+      form.removeEventListener("submit", submit);
+      byId("backupPasswordCancel").removeEventListener("click", cancel);
+      first.value = second.value = error.textContent = "";
+      resolve(answer);
+    };
+    form.addEventListener("submit", submit);
+    byId("backupPasswordCancel").addEventListener("click", cancel);
+    dialog.addEventListener("close", close, {once:true});
+    dialog.showModal();
+  });
+}
+
 async function backupAllDeviceData() {
   const button = byId("backupAllDataBtn");
   const originalText = button.textContent;
@@ -278,6 +344,8 @@ async function backupAllDeviceData() {
   button.textContent = "Preparing backup…";
 
   try {
+    const password = await requestBackupPassword(true);
+    if (password === null) return;
     const storedPhotos = await getAllStoredPhotos();
     const photos = [];
 
@@ -303,10 +371,11 @@ async function backupAllDeviceData() {
       photos
     };
 
-    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    const envelope = await encryptBackup(payload, password);
+    const blob = new Blob([JSON.stringify(envelope)], { type: "application/json" });
     const date = new Date().toISOString().slice(0, 10);
-    downloadBlob(blob, `hoof-records-full-backup-${date}.json`);
-    showToast("Full device backup downloaded");
+    downloadBlob(blob, `hoof-records-encrypted-backup-${date}.json`);
+    showToast("Encrypted device backup downloaded");
   } catch (error) {
     console.error(error);
     alert("The full backup could not be created. No data was changed.");
@@ -325,6 +394,13 @@ async function restoreDeviceBackup(file) {
   } catch (error) {
     alert("That file is not a valid Hoof Records backup.");
     return;
+  }
+
+  if (payload?.kind === "hoof-records-encrypted-backup") {
+    const password = await requestBackupPassword(false);
+    if (password === null) return;
+    try { payload = await decryptBackup(payload, password); }
+    catch (error) { alert("Incorrect password, damaged backup or unsupported encryption format. No data was changed."); return; }
   }
 
   if (
@@ -911,6 +987,7 @@ function makeSessionId() {
 }
 
 function startSession() {
+  if (!APPROVED_DEPLOYMENT) { alert("This installation is not approved for new sessions. Existing data remains available."); return; }
   const farm = byId("farmInput").value.trim();
   const mob = byId("mobInput").value.trim();
   const operator = byId("operatorInput").value.trim();
@@ -1435,6 +1512,7 @@ function createFarmerReport() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoof Trimming Report - ${escapeHtml(session.farm)}</title>
+<link rel="stylesheet" href="${BRAND_STYLESHEET_URL}">
 <link rel="stylesheet" href="${REPORT_STYLESHEET_URL}">
 </head>
 <body>
@@ -1549,7 +1627,6 @@ function createFarmerReport() {
   reportWindow.document.open();
   reportWindow.document.write(reportHtml);
   reportWindow.document.close();
-  loadBrandFonts(reportWindow.document);
 
   const reportPrintBtn = reportWindow.document.getElementById("reportPrintBtn");
   const reportCloseBtn = reportWindow.document.getElementById("reportCloseBtn");
@@ -2724,6 +2801,9 @@ document.querySelectorAll("[data-nav]").forEach(button => {
   button.addEventListener("click", () => showScreen(button.dataset.nav));
 });
 
+byId("deploymentWarning").classList.toggle("hidden", APPROVED_DEPLOYMENT);
+byId("startSessionBtn").disabled = !APPROVED_DEPLOYMENT;
+byId("releaseFingerprint").textContent = CONFIG.deployment.releaseFingerprint;
 runDataMigrations();
 updateMedicinePanels();
 const restored = loadJSON(KEYS.active, null);
@@ -2750,10 +2830,9 @@ installAppBtn?.addEventListener("click",async()=>{if(deferredInstallPrompt){defe
 window.addEventListener("appinstalled",()=>installAppBtn?.classList.add("hidden"));
 window.addEventListener("load", () => {
   initialiseAppUpdates();
-  loadBrandFonts();
 });
 
-// 2.5.7 — explicit, non-destructive application-shell updates.
+// 2.5.10 — explicit, non-destructive application-shell updates.
 // Registration updates are independent of localStorage and IndexedDB.
 async function initialiseAppUpdates() {
   const status = byId("appUpdateStatus");
@@ -2874,5 +2953,6 @@ async function initialiseAppUpdates() {
     if (!document.hidden && Date.now() - lastCheck > 30000) checkForUpdates();
   });
   setInterval(() => { if (!document.hidden) checkForUpdates(); }, 5 * 60 * 1000);
-  await checkForUpdates();
+  // Let the first frame render before doing network update work. Manual checks remain immediate.
+  requestAnimationFrame(() => setTimeout(checkForUpdates, 1000));
 }

@@ -1,0 +1,7 @@
+/* 2.5.10: system-only typography. No font files or network font requests.
+   Use the exact brand faces if already installed on the device. */
+:root {
+  --font-body: "Archivo", Roboto, Arial, Helvetica, sans-serif;
+  --font-heading: "Archivo Narrow", "Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}

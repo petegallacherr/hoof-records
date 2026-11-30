@@ -1,42 +1,14 @@
-const RELEASE = "2.5.7";
+const RELEASE = "2.5.10";
 const CACHE_PREFIX = `hoof-records-shell:${self.registration.scope}:`;
 const CACHE = CACHE_PREFIX + RELEASE;
-const FONT_STYLESHEET_URL = "https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Archivo+Narrow:wght@700&family=IBM+Plex+Mono:wght@400;700&display=swap";
 const CORE_FILES = [
+  `./brand-fonts.css?v=${RELEASE}`,
   "./index.html", `./styles.css?v=${RELEASE}`, `./report.css?v=${RELEASE}`,
   `./config.js?v=${RELEASE}`, `./app.js?v=${RELEASE}`,
   "./manifest.webmanifest", "./vetlife-logo.jpg", "./icon-192.png",
   "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"
 ];
 const scoped = path => new URL(path, self.registration.scope).href;
-
-function isBrandFontUrl(value) {
-  const url = new URL(value);
-  return url.href === FONT_STYLESHEET_URL ||
-    (url.origin === "https://fonts.gstatic.com" && url.pathname.startsWith("/s/"));
-}
-
-// Best-effort only: a blocked font provider must not prevent offline installation.
-async function warmBrandFonts(cache) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-  const options = { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal };
-  try {
-    const css = await fetch(FONT_STYLESHEET_URL, options);
-    if (!css.ok) return;
-    const source = await css.clone().text();
-    await cache.put(FONT_STYLESHEET_URL, css);
-    const urls = [...new Set([...source.matchAll(/url\(\s*["']?(https:\/\/fonts\.gstatic\.com\/[^)"'\s]+)["']?\s*\)/g)].map(match => match[1]))];
-    await Promise.allSettled(urls.filter(isBrandFontUrl).map(async url => {
-      const response = await fetch(url, options);
-      if (response.ok) await cache.put(url, response);
-    }));
-  } catch (error) {
-    // System fonts remain available; retry on subsequent online requests.
-  } finally {
-    clearTimeout(timeout);
-  }
-}
 
 // Stage a complete release before making it available; never activate mid-recording automatically.
 self.addEventListener("install", event => {
@@ -51,7 +23,7 @@ self.addEventListener("install", event => {
       if (!html.includes(`./app.js?v=${RELEASE}`) || !html.includes(`./styles.css?v=${RELEASE}`) || !config.includes(`appVersion: "${RELEASE}"`)) {
         throw new Error("Release assets do not match");
       }
-      await warmBrandFonts(cache);
+      if (!html.includes(`./brand-fonts.css?v=${RELEASE}`)) throw new Error("Missing typography stylesheet");
     } catch (error) {
       await caches.delete(CACHE);
       throw error;
@@ -76,19 +48,6 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (isBrandFontUrl(url.href)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(event.request);
-      if (cached) return cached;
-      const response = await fetch(event.request);
-      if (response.ok || response.type === "opaque") {
-        try { await cache.put(event.request, response.clone()); } catch (error) { /* optional cache */ }
-      }
-      return response;
-    })());
-    return;
-  }
   if (!url.href.startsWith(self.registration.scope)) return;
   if (url.pathname === new URL(scoped("./VERSION")).pathname || url.pathname === new URL(scoped("./sw.js")).pathname) return;
   if (event.request.mode === "navigate") {

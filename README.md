@@ -1,4 +1,11 @@
-# Hoof Records 2.5.7
+# Hoof Records 2.5.10
+
+## 2.5.10 — No-preparation deployment (system-font fallback)
+
+This is an upload-ready release built from 2.5.9. No CMD, PowerShell, font downloads, or build step are required. The exact brand faces are used only if already installed on the device; otherwise system fonts are used. No web fonts are requested. The offline service worker no longer requires missing font binaries. The 2.5.8/2.5.9 preparation instructions below are historical, not applicable to this release. All IP safeguards, encrypted backups, approved host, update controls, clinical logic and storage keys remain as in 2.5.9. Direct PDF fonts remain unchanged. Finish active sessions and make a verified backup before updating. Upload all files to the existing site, check for updates, and test offline. Actual phone and live update testing remains required.
+
+## Prior release documentation (historical)
+
 
 Vetlife IT handover release with Hooflife-aligned colours and typography.
 
@@ -27,7 +34,7 @@ See `IT-HANDOVER.md` for architecture, security/storage notes and migration guid
 
 ## Typography
 
-Archivo Narrow Bold (headlines), Archivo (body and wordmark), IBM Plex Mono (labels, scores and numeric fields). Fonts are requested from Google Fonts and cached by the service worker when available. Open the updated app online before field use; if fonts cannot be fetched or cached, readable system fallbacks are used. The direct Email / Share PDF keeps its existing built-in PDF fonts; browser preview and Print / Save PDF use the new typography when available.
+Archivo Narrow Bold (headlines), Archivo (body and wordmark), IBM Plex Mono (labels, scores and numeric fields). Fonts are served from the app’s own versioned fonts/ directory and included in the service worker’s mandatory offline cache. System fallbacks display immediately if a face is not yet loaded. No runtime Google Fonts requests. The direct Email / Share PDF keeps its existing built-in PDF fonts; browser preview and Print / Save PDF use the new typography when available.
 
 ## 2.5.3 label cleanup
 
@@ -61,3 +68,20 @@ Removed the decorative left border and matching padding from app field labels. F
 - HTML, CSS and JavaScript use matching release identifiers. Controlled navigation serves the installed shell rather than mixing network HTML with stale cached scripts. The worker checks the published VERSION and matching HTML/config markers before installation. The worker script bypasses the browser HTTP cache for update checks.
 - No changes to recording logic, medicine defaults, saved records, sessions, photo DB, storage keys, or report appearance. Do not clear app storage or uninstall to update.
 - First migration from 2.5.6 or earlier: open the same hosted URL online in the browser that installed the app, refresh, and check that the start screen shows 2.5.7. Older installed versions do not have the new controls until they load this release. CDN propagation or browser restrictions may delay an update.
+
+## 2.5.8 — Local fonts and startup
+
+- Keep existing typography, sizes, palette and layout. Local WOFF2 fonts for app and browser report, with Latin and Latin Extended subsets.
+- No external font runtime requests. Require valid font assets in the staged offline shell.
+- Defer automatic startup update check until after first frame plus one second; manual check remains available immediately after load.
+- Recording logic, storage schema/keys, photo database and direct Email / Share PDF generator unchanged.
+- Upload only the completed deployment ZIP created by the preparation tool (not the source kit). Verify online and offline on A55 and S24.
+
+
+## 2.5.9 — IP and data protection
+- Approved base is the existing GitHub Pages URL, exact origin and path. IT must add new approved bases in config.js before a hosting migration. A copied installation cannot start a new session without editing the guard. Existing active sessions and recovery tools remain available. This is a deterrent, not server-side access control.
+- Release fingerprint HR-259-NZ-7F39C2A1 and neutral proprietary notice; ownership/licensing arrangements remain to be agreed. Do not apply this notice to third-party font licenses.
+- Full device backups now require a password and use Web Crypto AES-256-GCM, random 96-bit IV and 128-bit salt, PBKDF2-SHA256 (600,000 iterations). No stored password, recovery key or network transmission. Existing plaintext backups can still be restored. Wrong password or tampering fails before restore. CSV/PDF/photo exports and live browser storage are NOT encrypted by this feature. Existing restore replaces records and photos; back up current data first.
+- No storage keys/schema changes. No tracking, punitive code, or automatic data deletion. PIN and obfuscation deferred for IT review; static source and live data remain accessible to a determined person with device/source access.
+- Test on approved URL with sample records: encrypted backup, wrong password, correct password, cancel, tampered file, legacy backup, photos, offline reopen, and ordinary CSV/PDF exports. On an unapproved test URL confirm warning and disabled Start session; confirm existing recovery remains available. Test large photo backups on each phone before production.
+- Use Prepare-2.5.9.cmd in the outer preparation kit before deploying. Font assets and licenses are required for offline staging.
