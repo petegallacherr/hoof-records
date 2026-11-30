@@ -2832,7 +2832,7 @@ window.addEventListener("load", () => {
   initialiseAppUpdates();
 });
 
-// 2.5.10 — explicit, non-destructive application-shell updates.
+// 2.5.11 — explicit, non-destructive application-shell updates.
 // Registration updates are independent of localStorage and IndexedDB.
 async function initialiseAppUpdates() {
   const status = byId("appUpdateStatus");

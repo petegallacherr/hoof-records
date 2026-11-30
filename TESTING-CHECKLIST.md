@@ -1,4 +1,12 @@
-# Hoof Records 2.5.10 — Release Testing Checklist
+# Hoof Records 2.5.11 — Release Testing Checklist
+
+## 2.5.11 — Neutral branding
+
+Built from the direct-upload 2.5.10 release plus the operator’s treatment-button placement change. Launcher, maskable, browser and Apple touch icons retain the original artwork, with ash charcoal (#3b3e40) and warm cream (#f2ede0). Versioned icon URLs and offline precache entries support refreshing icon assets; installed launchers may retain an older icon until the browser applies a manifest update. The manifest identity, start URL, scope and approved hosting address are unchanged. Normal precedes Trim; all treatment identifiers and clinical logic are unchanged. The Vetlife Farmer Report logo, system-only fonts, encrypted backups, storage keys, schema and update controls are unchanged. No preparation script is required. Finish active sessions and verify a backup before updating. Do not uninstall or clear site data to refresh the launcher icon. Live device testing is still required.
+
+- [ ] On start screen confirm 2.5.11, then check Normal appears before Trim.
+- [ ] Confirm the ash/cream launcher icon and unchanged Vetlife report logo; allow for launcher refresh delay.
+- [ ] Check online and offline startup after update, and that previous records/photos remain accessible.
 
 ## 2.5.10 — No-preparation deployment (system-font fallback)
 

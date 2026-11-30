@@ -1,12 +1,12 @@
-const RELEASE = "2.5.10";
+const RELEASE = "2.5.11";
 const CACHE_PREFIX = `hoof-records-shell:${self.registration.scope}:`;
 const CACHE = CACHE_PREFIX + RELEASE;
 const CORE_FILES = [
   `./brand-fonts.css?v=${RELEASE}`,
   "./index.html", `./styles.css?v=${RELEASE}`, `./report.css?v=${RELEASE}`,
   `./config.js?v=${RELEASE}`, `./app.js?v=${RELEASE}`,
-  "./manifest.webmanifest", "./vetlife-logo.jpg", "./icon-192.png",
-  "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"
+  "./manifest.webmanifest", "./vetlife-logo.jpg", "./icon-192.png", `./icon-192.png?v=${RELEASE}`,
+  "./icon-512.png", `./icon-512.png?v=${RELEASE}`, "./icon-maskable-512.png", `./icon-maskable-512.png?v=${RELEASE}`, "./apple-touch-icon.png", `./apple-touch-icon.png?v=${RELEASE}`
 ];
 const scoped = path => new URL(path, self.registration.scope).href;
 

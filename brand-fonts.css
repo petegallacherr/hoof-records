@@ -1,4 +1,4 @@
-/* 2.5.10: system-only typography. No font files or network font requests.
+/* 2.5.11: system-only typography. No font files or network font requests.
    Use the exact brand faces if already installed on the device. */
 :root {
   --font-body: "Archivo", Roboto, Arial, Helvetica, sans-serif;
