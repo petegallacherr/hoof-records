@@ -1,4 +1,9 @@
-# Hoof Records 2.5.12 — Release Notes
+# Hoof Records 2.5.13 — Release Notes
+
+## 2.5.13 — Animal identification
+
+Number and Birth ID / letters modes share the existing string-valued `cow` field. Number is the default for new sessions; the mode stays selected when saving or clearing an animal and is inferred from the last saved ID when resuming. Letters, numbers, hyphens and single spaces are accepted (maximum 40 characters); leading zeros and entered case are preserved. No storage migration. The CSV column remains `Cow Number` for compatibility. Both report renderers use Animal ID terminology, and longer IDs have room in the medicine table. All existing clinic profiles, treatment logic, branding, backups and IP safeguards are retained.
+
 
 ## 2.5.12 — Modular reports & clinic branding
 

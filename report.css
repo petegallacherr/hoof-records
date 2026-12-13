@@ -64,3 +64,6 @@ h1, h2, h3, .section-title { font-family: var(--font-heading); font-weight: 700;
 
 /* Optional clinic letterhead line. */
 .letterhead-line { margin:5px 0 0; color:var(--muted); font-size:10px; overflow-wrap:anywhere; }
+
+/* Allow complete birth IDs to wrap inside the animal-ID column. */
+.medicine-section td:first-child, .follow-up-section td:first-child, .complete-section td:first-child { overflow-wrap:anywhere; }

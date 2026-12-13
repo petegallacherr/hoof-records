@@ -144,7 +144,7 @@ async function buildFarmerReportPdfBlob(session, records) {
   }
 
   function addMedicineTableHeader(widths) {
-    const labels = ["COW", "TREATMENT", "MEDICINE", "DOSE", "MILK WHP", "MEAT WHP"];
+    const labels = ["ANIMAL ID", "TREATMENT", "MEDICINE", "DOSE", "MILK WHP", "MEAT WHP"];
     const rowHeight = 20;
 
     fillRect(left, y - rowHeight, 511, rowHeight, 0.251, 0.275, 0.314);
@@ -159,12 +159,16 @@ async function buildFarmerReportPdfBlob(session, records) {
   }
 
   function addMedicineTable(rows) {
-    const widths = [48, 82, 118, 62, 98, 103];
-    const rowHeight = 20;
+    // Give longer animal IDs room without changing the numeric-only table width.
+    const wideIds = rows.some(row => String(row.cow).length > 6);
+    const widths = wideIds ? [110, 82, 118, 62, 67, 72] : [48, 82, 118, 62, 98, 103];
 
     addMedicineTableHeader(widths);
 
     rows.forEach((row, rowIndex) => {
+      const idText = pdfPlainText(row.cow || "-");
+      const idLines = idText.match(wideIds ? /.{1,14}/g : /.{1,6}/g) || ["-"];
+      const rowHeight = 20 + (idLines.length - 1) * 10;
       if (y - rowHeight < bottom) {
         newPage();
         addHeading("MEDICINES AND WITHHOLDING PERIODS - CONTINUED");
@@ -188,14 +192,11 @@ async function buildFarmerReportPdfBlob(session, records) {
 
       let x = left;
       values.forEach((value, index) => {
-        addPdfCellText(
-          value || "-",
-          x + 5,
-          y - 13.5,
-          index === 2 ? 6.9 : 7.2,
-          index === 0 || index === 1,
-          false
-        );
+        if (index === 0) {
+          idLines.forEach((line, lineIndex) => addPdfCellText(line, x + 5, y - 13.5 - lineIndex * 10, 7.2, true));
+        } else {
+          addPdfCellText(value || "-", x + 5, y - 13.5, index === 2 ? 6.9 : 7.2, index === 1, false);
+        }
         x += widths[index];
       });
 
@@ -264,7 +265,7 @@ async function buildFarmerReportPdfBlob(session, records) {
   }
 
   function addRecordCard(record, compact = false) {
-    const title = `Cow ${record.cow}  |  Severity ${record.severity}`;
+    const title = `Animal ${record.cow}  |  Severity ${record.severity}`;
     const hoofLine = `Hoof/Hooves: ${footText(record) || "-"}`;
     const lesionLine = `Lesion: ${hoofDetailsText(record) || record.lesion || "-"}`;
     const treatmentLine =
@@ -357,7 +358,7 @@ async function buildFarmerReportPdfBlob(session, records) {
   y -= 86;
   const metricGap = 8;
   const metricWidth = (511 - metricGap * 3) / 4;
-  addMetricBox("COWS EXAMINED", String(records.length), left, metricWidth, 0.251, 0.275, 0.314);
+  addMetricBox("ANIMALS EXAMINED", String(records.length), left, metricWidth, 0.251, 0.275, 0.314);
   addMetricBox("AVG SEVERITY", String(averageSeverity), left + (metricWidth + metricGap), metricWidth, 0.231, 0.243, 0.251);
   addMetricBox("SEVERITY 4-5", String(highSeverity), left + (metricWidth + metricGap) * 2, metricWidth, 0.251, 0.275, 0.314);
   addMetricBox("FOLLOW-UP", String(revisitRecords.length), left + (metricWidth + metricGap) * 3, metricWidth, 0.231, 0.243, 0.251);
@@ -401,12 +402,12 @@ async function buildFarmerReportPdfBlob(session, records) {
     revisitRecords.forEach(record => addRecordCard(record, true));
   }
 
-  addHeading("COMPLETE COW RECORD");
+  addHeading("COMPLETE ANIMAL RECORD");
   records.forEach(record => addRecordCard(record, false));
 
   addHeading("IMPORTANT NOTE");
   addNoteCard(
-    "This report records the lesions and treatments entered during the hoof-trimming session. It does not include farm-management recommendations or results of a Hooflife investigation. Treatment and withholding information must be recorded and entered as per the farm's animal health plan. All treatments and cow identity details are recorded to the best of our abilities."
+    "This report records the lesions and treatments entered during the hoof-trimming session. It does not include farm-management recommendations or results of a Hooflife investigation. Treatment and withholding information must be recorded and entered as per the farm's animal health plan. All treatments and animal identity details are recorded to the best of our abilities."
   );
 
   const totalPages = pages.length;

@@ -103,17 +103,17 @@ function openFarmerReportWindow(session, records) {
     </section>
 
     <section class="metrics">
-      <div class="metric"><span>Cows examined</span><strong>${records.length}</strong></div>
+      <div class="metric"><span>Animals examined</span><strong>${records.length}</strong></div>
       <div class="metric"><span>Average severity</span><strong>${averageSeverity}</strong></div>
       <div class="metric"><span>Severity 4–5</span><strong>${highSeverity}</strong></div>
-      <div class="metric"><span>Follow-up cows</span><strong>${revisitRecords.length}</strong></div>
+      <div class="metric"><span>Follow-up animals</span><strong>${revisitRecords.length}</strong></div>
     </section>
 
     <section class="medicine-section">
       <h2 class="section-title">Medicines and withholding periods</h2>
       <p class="section-help">Each row shows exactly which animal received each medicine or nerve block treatment.</p>
       <table>
-        <thead><tr><th>Cow</th><th>Treatment</th><th>Medicine</th><th>Dose</th><th>Milk WHP</th><th>Meat WHP</th></tr></thead>
+        <thead><tr><th>Animal ID</th><th>Treatment</th><th>Medicine</th><th>Dose</th><th>Milk WHP</th><th>Meat WHP</th></tr></thead>
         <tbody>${medicineRows}</tbody>
       </table>
     </section>
@@ -121,12 +121,12 @@ function openFarmerReportWindow(session, records) {
     <section class="two-col avoid-break">
       <div class="report-card">
         <h2>Lesion breakdown</h2>
-        <table><thead><tr><th>Lesion</th><th class="number">Cows</th></tr></thead>
+        <table><thead><tr><th>Lesion</th><th class="number">Animals</th></tr></thead>
         <tbody>${breakdownRows(lesionCounts)}</tbody></table>
       </div>
       <div class="report-card">
         <h2>Treatments provided</h2>
-        <table><thead><tr><th>Treatment</th><th class="number">Cows</th></tr></thead>
+        <table><thead><tr><th>Treatment</th><th class="number">Animals</th></tr></thead>
         <tbody>${breakdownRows(treatmentCounts)}</tbody></table>
       </div>
     </section>
@@ -134,12 +134,12 @@ function openFarmerReportWindow(session, records) {
     <section class="two-col avoid-break">
       <div class="report-card">
         <h2>Affected feet</h2>
-        <table><thead><tr><th>Hoof/Hooves</th><th class="number">Cows</th></tr></thead>
+        <table><thead><tr><th>Hoof/Hooves</th><th class="number">Animals</th></tr></thead>
         <tbody>${breakdownRows(footCounts)}</tbody></table>
       </div>
       <div class="report-card">
         <h2>Recorded outcomes</h2>
-        <table><thead><tr><th>Outcome</th><th class="number">Cows</th></tr></thead>
+        <table><thead><tr><th>Outcome</th><th class="number">Animals</th></tr></thead>
         <tbody>${breakdownRows(outcomeCounts)}</tbody></table>
       </div>
     </section>
@@ -147,15 +147,15 @@ function openFarmerReportWindow(session, records) {
     <section class="follow-up-section">
       <h2 class="section-title">Follow-up list</h2>
       <table>
-        <thead><tr><th>Cow</th><th>Severity</th><th>Hoof/Hooves</th><th>Lesion</th><th>Outcome(s)</th><th>Photos</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Animal ID</th><th>Severity</th><th>Hoof/Hooves</th><th>Lesion</th><th>Outcome(s)</th><th>Photos</th><th>Notes</th></tr></thead>
         <tbody>${followUpRows}</tbody>
       </table>
     </section>
 
     <section class="complete-section">
-      <h2 class="section-title">Complete cow record</h2>
+      <h2 class="section-title">Complete animal record</h2>
       <table>
-        <thead><tr><th>Cow</th><th>Severity</th><th>Hoof/Hooves</th><th>Lesion</th><th>Treatment</th><th>Outcome(s)</th><th>Photos</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Animal ID</th><th>Severity</th><th>Hoof/Hooves</th><th>Lesion</th><th>Treatment</th><th>Outcome(s)</th><th>Photos</th><th>Notes</th></tr></thead>
         <tbody>${recordRows}</tbody>
       </table>
     </section>
@@ -164,7 +164,7 @@ function openFarmerReportWindow(session, records) {
       This report records the lesions and treatments entered during the hoof-trimming session.
       It does not include farm-management recommendations or results of a Hooflife investigation.
       Treatment and withholding information must be recorded and entered as per the farms animal health plan.
-      All treatments and cow identity details are recorded to the best of our abilities.  
+      All treatments and animal identity details are recorded to the best of our abilities.  
     </div>
 
     <footer class="footer">

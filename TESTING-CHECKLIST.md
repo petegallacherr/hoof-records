@@ -1,4 +1,14 @@
-# Hoof Records 2.5.12 — Release Testing Checklist
+# Hoof Records 2.5.13 — Release Testing Checklist
+
+## 2.5.13 — Animal identification
+
+Number and Birth ID / letters modes share the existing string-valued `cow` field. Number is the default for new sessions; the mode stays selected when saving or clearing an animal and is inferred from the last saved ID when resuming. Letters, numbers, hyphens and single spaces are accepted (maximum 40 characters); leading zeros and entered case are preserved. No storage migration. The CSV column remains `Cow Number` for compatibility. Both report renderers use Animal ID terminology, and longer IDs have room in the medicine table. All existing clinic profiles, treatment logic, branding, backups and IP safeguards are retained.
+
+
+- [x] Chromium DOM harness: numeric and alphanumeric IDs saved in one session; leading zeros retained; keyboard mode selection and mode retention; 360px layout; history search, CSV output, HTML report and PDF generation. Hosting, storage and logo fetch mocked for this harness.
+- [x] PDF text extraction confirmed full standard birth IDs in medicine table and wrapping of a longer test ID.
+- [ ] On both Samsung devices, verify native keyboards, Next navigation, session resume, offline use and installed PWA update.
+- [ ] Verify actual backup and restore of mixed IDs on a test device.
 
 ## 2.5.12 — Modular reports & clinic branding
 

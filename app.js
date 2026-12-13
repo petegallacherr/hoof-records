@@ -258,7 +258,7 @@ async function renderStorageStatus() {
     }
   }
 
-  status.textContent = `${recordCount} cow record${recordCount === 1 ? "" : "s"} · ${photoCountStored} stored photo${photoCountStored === 1 ? "" : "s"}${estimateText}`;
+  status.textContent = `${recordCount} animal record${recordCount === 1 ? "" : "s"} · ${photoCountStored} stored photo${photoCountStored === 1 ? "" : "s"}${estimateText}`;
 }
 
 // Full backups are encrypted locally; no passwords or keys are stored or transmitted.
@@ -416,7 +416,7 @@ async function restoreDeviceBackup(file) {
   }
 
   const confirmed = confirm(
-    `Restore this backup?\n\nIt contains ${payload.records.length} cow record${payload.records.length === 1 ? "" : "s"} and ${payload.photos.length} photo${payload.photos.length === 1 ? "" : "s"}.\n\nCurrent Hoof Records data on this browser will be replaced.`
+    `Restore this backup?\n\nIt contains ${payload.records.length} animal record${payload.records.length === 1 ? "" : "s"} and ${payload.photos.length} photo${payload.photos.length === 1 ? "" : "s"}.\n\nCurrent Hoof Records data on this browser will be replaced.`
   );
   if (!confirmed) return;
 
@@ -563,7 +563,7 @@ async function addPhotoFiles(fileList) {
 
   const remaining = MAX_PHOTOS_PER_COW - state.pendingPhotos.length;
   if (remaining <= 0) {
-    showToast(`Maximum ${MAX_PHOTOS_PER_COW} photos per cow.`, true);
+    showToast(`Maximum ${MAX_PHOTOS_PER_COW} photos per animal.`, true);
     return;
   }
 
@@ -592,7 +592,7 @@ async function addPhotoFiles(fileList) {
 function vetReferenceSummary(record) {
   const lines = [
     `${record.farm || "Farm"}${record.mob ? " · " + record.mob : ""}`,
-    `Cow ${record.cow} · Severity ${record.severity || "-"}`,
+    `Animal ${record.cow} · Severity ${record.severity || "-"}`,
     hoofDetailsText(record) || record.lesion || "Lesion not recorded",
     `Treatment: ${(record.treatment || []).join(" + ") || "-"}`,
     `Outcome: ${outcomeText(record) || "-"}`
@@ -612,13 +612,13 @@ function closePhotoModal() {
 async function openPhotoModal(recordId) {
   const record = allRecords().find(item => item.id === recordId);
   if (!record || !photoCount(record)) {
-    showToast("No photos are stored for this cow.", true);
+    showToast("No photos are stored for this animal.", true);
     return;
   }
 
   closePhotoModal();
   activePhotoModalRecordId = record.id;
-  byId("photoModalTitle").textContent = `Cow ${record.cow} photos`;
+  byId("photoModalTitle").textContent = `Animal ${record.cow} photos`;
   byId("photoModalSummary").textContent =
     `${record.farm || "Farm"}${record.mob ? " · " + record.mob : ""} · ${photoCount(record)} photo${photoCount(record) === 1 ? "" : "s"}`;
   byId("photoModalGrid").innerHTML = '<div class="photo-empty">Loading photos…</div>';
@@ -643,7 +643,7 @@ async function openPhotoModal(recordId) {
 
     const image = document.createElement("img");
     image.src = url;
-    image.alt = `Cow ${record.cow} photo ${index + 1}`;
+    image.alt = `Animal ${record.cow} photo ${index + 1}`;
 
     item.appendChild(image);
     grid.appendChild(item);
@@ -661,7 +661,7 @@ function safeFilePart(value) {
 async function shareVetReference(recordId) {
   const record = allRecords().find(item => item.id === recordId);
   if (!record || !photoCount(record)) {
-    showToast("No photos are stored for this cow.", true);
+    showToast("No photos are stored for this animal.", true);
     return;
   }
 
@@ -685,7 +685,7 @@ async function shareVetReference(recordId) {
 
   const summary = vetReferenceSummary(record);
   const shareData = {
-    title: `Vet reference - Cow ${record.cow}`,
+    title: `Vet reference - Animal ${record.cow}`,
     text: summary,
     files
   };
@@ -706,11 +706,11 @@ async function shareVetReference(recordId) {
 
   files.forEach(file => downloadBlob(file, file.name));
 
-  const subject = `Vet reference - ${record.farm || "Farm"} - Cow ${record.cow}`;
+  const subject = `Vet reference - ${record.farm || "Farm"} - Animal ${record.cow}`;
   const body = [
     "Hi,",
     "",
-    "Please see the attached reference photos and cow details:",
+    "Please see the attached reference photos and animal details:",
     "",
     summary,
     "",
@@ -993,6 +993,7 @@ function startSession() {
     return;
   }
 
+  setAnimalIdMode(false);
   state.activeSession = {
     id: makeSessionId(),
     farm,
@@ -1081,7 +1082,15 @@ async function saveCow() {
   const allTreatments = uniqueValues(hoofDetails.flatMap(detail => detail.treatment || []));
 
   if (!cow || !state.severity || !hoofDetails.length) {
-    showToast("Cow number, score and at least one completed hoof tab are required.", true);
+    showToast("Animal ID, score and at least one completed hoof tab are required.", true);
+    return;
+  }
+
+  // Keep the identifier as text, including any leading zeros. Only normal tag
+  // characters are allowed for new entries (also prevents ID formula injection in CSV).
+  if (!/^[A-Za-z0-9]+(?:[ -][A-Za-z0-9]+)*$/.test(cow) || cow.length > 40) {
+    showToast("Use letters, numbers, single spaces or hyphens in the animal ID (up to 40 characters).", true);
+    byId("cowNumber").focus();
     return;
   }
 
@@ -1170,12 +1179,12 @@ async function saveCow() {
 
     state.lastSavedRecord = record;
     byId("lastSaved").textContent =
-      `Last saved: Cow ${record.cow} · Score ${record.severity} · ${footText(record)}` +
+      `Last saved: Animal ${record.cow} · Score ${record.severity} · ${footText(record)}` +
       `${hoofDetailsText(record) ? " · " + hoofDetailsText(record) : ""}` +
       `${photoCount(record) ? ` · 📷 ${photoCount(record)}` : ""}`;
 
     showToast(
-      `Cow ${cow} saved${photoCount(record) ? ` with ${photoCount(record)} photo${photoCount(record) === 1 ? "" : "s"}` : ""}`
+      `Animal ${cow} saved${photoCount(record) ? ` with ${photoCount(record)} photo${photoCount(record) === 1 ? "" : "s"}` : ""}`
     );
     clearCowForm(true);
     refreshSessionStats();
@@ -1194,7 +1203,7 @@ async function saveCow() {
 function repeatLastTreatment() {
   const last = state.lastSavedRecord || currentSessionRecords().slice(-1)[0];
   if (!last) {
-    showToast("No previous cow to repeat.", true);
+    showToast("No previous animal to repeat.", true);
     return;
   }
 
@@ -1247,19 +1256,19 @@ async function undoLastCow() {
   const sessionRecords = currentSessionRecords();
 
   if (!sessionRecords.length) {
-    showToast("No cow to undo.", true);
+    showToast("No animal to undo.", true);
     return;
   }
 
   const last = sessionRecords[sessionRecords.length - 1];
 
-  if (!confirm(`Remove Cow ${last.cow}, the last saved cow?`)) return;
+  if (!confirm(`Remove Animal ${last.cow}, the last saved record?`)) return;
 
   const records = allRecords();
   const lastIndex = records.findIndex(record => record.id === last.id);
 
   if (lastIndex === -1) {
-    showToast("The last cow could not be found in records.", true);
+    showToast("The last animal could not be found in records.", true);
     return;
   }
 
@@ -1280,14 +1289,14 @@ async function undoLastCow() {
     : null;
 
   byId("lastSaved").textContent = state.lastSavedRecord
-    ? `Last saved: Cow ${state.lastSavedRecord.cow} · Score ${state.lastSavedRecord.severity} · ${footText(state.lastSavedRecord)}`
-    : "No cows saved this session.";
+    ? `Last saved: Animal ${state.lastSavedRecord.cow} · Score ${state.lastSavedRecord.severity} · ${footText(state.lastSavedRecord)}`
+    : "No animals saved this session.";
 
   refreshSessionStats();
   renderSummary();
   renderHistory();
 
-  showToast(`Cow ${last.cow} removed from records`);
+  showToast(`Animal ${last.cow} removed from records`);
 }
 
 function refreshSessionStats() {
@@ -1303,7 +1312,7 @@ function finishSession() {
   if (!state.activeSession) return;
   const records = currentSessionRecords();
 
-  if (!records.length && !confirm("Finish this session without any cow records?")) return;
+  if (!records.length && !confirm("Finish this session without any animal records?")) return;
 
   state.activeSession.finished = true;
   state.activeSession.endDateTime = new Date().toISOString();
@@ -1332,7 +1341,7 @@ function renderSummary() {
   byId("summarySub").textContent = [
     state.activeSession.mob,
     new Date(state.activeSession.startDateTime).toLocaleDateString(),
-    `${records.length} cows recorded`
+    `${records.length} animals recorded`
   ].filter(Boolean).join(" · ");
 
   byId("metricTotal").textContent = records.length;
@@ -1373,7 +1382,7 @@ function createFarmerReport() {
   if (!state.activeSession) return;
   const records = currentSessionRecords();
   if (!records.length) {
-    alert("There are no cow records in this session.");
+    alert("There are no animal records in this session.");
     return;
   }
   openFarmerReportWindow(state.activeSession, records);
@@ -1394,7 +1403,7 @@ async function shareFarmerReportForSession(session, records) {
   if (!session) return;
 
   if (!records.length) {
-    alert("There are no cow records in this session.");
+    alert("There are no animal records in this session.");
     return;
   }
 
@@ -1551,7 +1560,7 @@ function renderHistorySessions() {
 
   if (!sessions.length) {
     sessionList.innerHTML =
-      '<div class="last-saved">No saved sessions with cow records yet.</div>';
+      '<div class="last-saved">No saved sessions with animal records yet.</div>';
     return;
   }
 
@@ -1665,7 +1674,7 @@ function newSession() {
   byId("farmInput").value = "";
   byId("mobInput").value = "";
   byId("headerSubtitle").textContent = `Private lameness recording · ${APP_VERSION}`;
-  byId("lastSaved").textContent = "No cows saved this session.";
+  byId("lastSaved").textContent = "No animals saved this session.";
   clearCowForm(false);
   showScreen("startScreen");
 }
@@ -1731,7 +1740,7 @@ let movingFromCowNumber = false;
 function moveCowNumberToHoofTabs() {
   const cowNumber = byId("cowNumber");
   if (!cowNumber.value.trim()) {
-    showToast("Enter the cow number first.", true);
+    showToast("Enter the animal ID first.", true);
     cowNumber.focus();
     return;
   }
@@ -1762,6 +1771,26 @@ function moveCowNumberToHoofTabs() {
 const cowNumberInput = byId("cowNumber");
 const cowNumberNextTarget = byId("cowNumberNextTarget");
 const notesInput = byId("notes");
+
+// Keyboard mode is a UI preference for the current recording run. It does not
+// alter the stored record schema or convert any identifier to a number.
+function setAnimalIdMode(birthMode, focus = false) {
+  cowNumberInput.inputMode = birthMode ? "text" : "numeric";
+  cowNumberInput.placeholder = birthMode ? "ABCD-24-0123" : "Enter number";
+  cowNumberInput.classList.toggle("birth-id-input", birthMode);
+  byId("numericIdMode").setAttribute("aria-pressed", String(!birthMode));
+  byId("birthIdMode").setAttribute("aria-pressed", String(birthMode));
+  if (focus) cowNumberInput.focus();
+}
+byId("numericIdMode").addEventListener("click", () => setAnimalIdMode(false, true));
+byId("birthIdMode").addEventListener("click", () => setAnimalIdMode(true, true));
+// Pasted or hardware-keyboard IDs are accepted in either mode. Switch the UI
+// to the full keyboard if letters or separators have been entered.
+cowNumberInput.addEventListener("input", () => {
+  if (cowNumberInput.inputMode === "numeric" && /[^0-9]/.test(cowNumberInput.value)) {
+    setAnimalIdMode(true);
+  }
+});
 
 // Android/Chrome and hardware keyboards normally send Enter.
 ["keydown", "keyup"].forEach(eventName => {
@@ -1812,7 +1841,7 @@ notesInput.addEventListener("focus", () => {
 
 byId("takePhotoBtn").addEventListener("click", () => {
   if (state.pendingPhotos.length >= MAX_PHOTOS_PER_COW) {
-    showToast(`Maximum ${MAX_PHOTOS_PER_COW} photos per cow.`, true);
+    showToast(`Maximum ${MAX_PHOTOS_PER_COW} photos per animal.`, true);
     return;
   }
   byId("takePhotoInput").click();
@@ -1820,7 +1849,7 @@ byId("takePhotoBtn").addEventListener("click", () => {
 
 byId("choosePhotoBtn").addEventListener("click", () => {
   if (state.pendingPhotos.length >= MAX_PHOTOS_PER_COW) {
-    showToast(`Maximum ${MAX_PHOTOS_PER_COW} photos per cow.`, true);
+    showToast(`Maximum ${MAX_PHOTOS_PER_COW} photos per animal.`, true);
     return;
   }
   byId("choosePhotoInput").click();
@@ -2038,10 +2067,11 @@ const restored = loadJSON(KEYS.active, null);
 if (restored && !restored.finished) {
   state.activeSession = restored;
   state.lastSavedRecord = currentSessionRecords().slice(-1)[0] || null;
+  setAnimalIdMode(/[^0-9]/.test(String(state.lastSavedRecord?.cow ?? "")));
   updateSessionHeader();
   if (state.lastSavedRecord) {
     byId("lastSaved").textContent =
-      `Last saved: Cow ${state.lastSavedRecord.cow} · Score ${state.lastSavedRecord.severity} · ${footText(state.lastSavedRecord)}` +
+      `Last saved: Animal ${state.lastSavedRecord.cow} · Score ${state.lastSavedRecord.severity} · ${footText(state.lastSavedRecord)}` +
       `${photoCount(state.lastSavedRecord) ? ` · 📷 ${photoCount(state.lastSavedRecord)}` : ""}`;
   }
   showScreen("recordScreen");
@@ -2060,7 +2090,7 @@ window.addEventListener("load", () => {
   initialiseAppUpdates();
 });
 
-// 2.5.12 — explicit, non-destructive application-shell updates.
+// 2.5.13 — explicit, non-destructive application-shell updates.
 // Registration updates are independent of localStorage and IndexedDB.
 async function initialiseAppUpdates() {
   const status = byId("appUpdateStatus");
