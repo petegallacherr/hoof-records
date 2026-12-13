@@ -1076,7 +1076,8 @@ function showToast(message, isError = false) {
 async function saveCow() {
   if (!state.activeSession) return;
 
-  const cow = byId("cowNumber").value.trim();
+  const rawId = byId("cowNumber").value.trim();
+  const cow = byId("cowNumber").inputMode === "text" ? formatBirthId(rawId, false) : rawId;
   const hoofDetails = hoofDetailArray(state)
     .filter(detail => detail.lesion || (detail.treatment || []).length);
   const allTreatments = uniqueValues(hoofDetails.flatMap(detail => detail.treatment || []));
@@ -1784,13 +1785,48 @@ function setAnimalIdMode(birthMode, focus = false) {
 }
 byId("numericIdMode").addEventListener("click", () => setAnimalIdMode(false, true));
 byId("birthIdMode").addEventListener("click", () => setAnimalIdMode(true, true));
-// Pasted or hardware-keyboard IDs are accepted in either mode. Switch the UI
-// to the full keyboard if letters or separators have been entered.
-cowNumberInput.addEventListener("input", () => {
+// The normal birth-ID pattern is four letters, a two-digit year and an
+// animal number. Only format matching IDs; keep other tag formats unchanged.
+function formatBirthId(value, live = true) {
+  if (/^[A-Za-z]{4}-[0-9]{4}-[0-9]+$/.test(value)) return value;
+  const candidate = value.replace(/-{2,}/g, "-");
+  const complete = candidate.match(/^([A-Za-z]{4})-?([0-9]{2})-?([0-9]+)$/);
+  if (complete) return `${complete[1]}-${complete[2]}-${complete[3]}`;
+  if (!live) return value; // Never silently complete a partial ID on save.
+  const partial = candidate.match(/^([A-Za-z]{4})-?([0-9]{0,2})-?$/);
+  if (!partial) return value;
+  const [, participant, year] = partial;
+  return `${participant}-${year}${year.length === 2 ? "-" : ""}`;
+}
+
+function updateBirthIdFormatting(event) {
+  if (event.isComposing) return;
   if (cowNumberInput.inputMode === "numeric" && /[^0-9]/.test(cowNumberInput.value)) {
     setAnimalIdMode(true);
   }
-});
+  if (cowNumberInput.inputMode !== "text") return;
+  // Do not reinsert a separator immediately after Backspace/Delete. The next
+  // insertion restores the normal pattern, and save normalises complete IDs.
+  if ((event.inputType || "").startsWith("delete")) return;
+  const old = cowNumberInput.value;
+  const formatted = formatBirthId(old);
+  if (formatted === old || formatted.length > cowNumberInput.maxLength) return;
+  // Map the caret by non-separator characters so mid-field edits and pastes
+  // do not force the cursor to the end of the identifier.
+  const caret = cowNumberInput.selectionEnd ?? old.length;
+  const count = old.slice(0, caret).replace(/-/g, "").length;
+  let next = 0, seen = 0;
+  while (next < formatted.length && seen < count) {
+    if (formatted[next] !== "-") seen++;
+    next++;
+  }
+  if (caret === old.length) next = formatted.length;
+  else while (formatted[next] === "-") next++;
+  cowNumberInput.value = formatted;
+  cowNumberInput.setSelectionRange(next, next);
+}
+cowNumberInput.addEventListener("input", updateBirthIdFormatting);
+cowNumberInput.addEventListener("compositionend", updateBirthIdFormatting);
 
 // Android/Chrome and hardware keyboards normally send Enter.
 ["keydown", "keyup"].forEach(eventName => {
@@ -2090,7 +2126,7 @@ window.addEventListener("load", () => {
   initialiseAppUpdates();
 });
 
-// 2.5.13 — explicit, non-destructive application-shell updates.
+// 2.5.14 — explicit, non-destructive application-shell updates.
 // Registration updates are independent of localStorage and IndexedDB.
 async function initialiseAppUpdates() {
   const status = byId("appUpdateStatus");

@@ -1,11 +1,11 @@
-// Hoof Records 2.5.13 release configuration.
+// Hoof Records 2.5.14 release configuration.
 // IT can review medicine defaults and storage identifiers here without searching app.js.
 window.HOOF_RECORDS_CONFIG = Object.freeze({
-  appVersion: "2.5.13",
+  appVersion: "2.5.14",
   dataSchemaVersion: 1,
   deployment: Object.freeze({
     approvedBases: Object.freeze(["https://petegallacherr.github.io/hoof-records/"]),
-    releaseFingerprint: "HR-2513-NZ-A84C2F51"
+    releaseFingerprint: "HR-2514-NZ-70A8D09D"
   }),
 
   storageKeys: Object.freeze({

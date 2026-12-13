@@ -1,4 +1,11 @@
-# Hoof Records 2.5.13 — Release Testing Checklist
+# Hoof Records 2.5.14 — Release Testing Checklist
+
+## 2.5.14 — Automatic birth-ID separators
+
+The Birth ID button no longer includes “/ letters”. Birth ID mode inserts hyphens after the four-letter participant code and two-digit year (e.g. `ABCD240123` → `ABCD-24-0123`). Backspace/Delete is not overridden; subsequent typing and saving complete matching IDs restore the format. Explicit four-digit-year IDs such as `ABCD-2024-0123` and other nonmatching tag formats are preserved. Number mode, leading zeros, original letter case, existing records and the storage schema are unchanged. No preparation or migration required.
+
+- [x] JavaScript formatter and input-handler harness: automatic separators, leading zeros, deletion, caret position, compact and already formatted IDs, numeric mode and save normalisation.
+- [ ] Live browser navigation blocked by environment; verify typing, pasting, Next and saving on both Samsung devices.
 
 ## 2.5.13 — Animal identification
 
