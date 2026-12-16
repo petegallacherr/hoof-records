@@ -1,4 +1,17 @@
-# Hoof Records 2.5.16 — Release Testing Checklist
+# Hoof Records 2.5.17 — Release Testing Checklist
+
+## 2.5.17 — Delete individual saved sessions
+
+- Previous Sessions now includes a visually distinct Delete session button on each finished session. Finish any active session first. Confirmation identifies the farm, mob, date, animal count, associated photo references and follow-up count. Cancel leaves data unchanged.
+- Deletion uses the exact session ID, removes its records and embedded follow-up tasks, and clears a matching finished active-session pointer. It never uses the farm name or animal number as the deletion key. Other sessions and their records are retained. Photos still referenced by other records are preserved.
+- The metadata update is attempted before deleting photo files, with best-effort rollback if a storage write fails. If photo cleanup fails, the operator receives an explicit warning; some unreferenced photo files may remain. LocalStorage and IndexedDB are not a single atomic transaction. Use a single open app instance for data changes; concurrent tabs are not fully transactional.
+- Deletion is permanent in the app. Previously exported reports, CSVs, calendar reminders and backup copies are not changed. Use an encrypted backup before deleting genuine farm records; restoring a full backup replaces current device data.
+- No storage key/schema changes, report template changes or treatment logic changes. The release cache and fingerprint are updated.
+
+- [x] Chromium DOM test with mocked localStorage and photo store: cancel, exact session scope, same animal ID in different sessions, shared photo preservation, finished active-pointer removal, empty session deletion, surviving follow-up count, blocking deletion during an active session, no horizontal overflow at 390px, no script errors.
+- [x] JavaScript syntax and deployment archive integrity checks.
+- [ ] Real Android/IndexedDB photo deletion, encrypted backup and restore, service worker update and offline tests on approved hosting. Local and live URL navigation blocked in the development environment.
+- [ ] Verify cancelled deletion, deletion of one fictional session with photos and follow-ups, and preservation of a second session before using with genuine farm records.
 
 ## 2.5.16 — Reopen saved sessions
 

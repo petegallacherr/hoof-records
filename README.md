@@ -1,4 +1,12 @@
-# Hoof Records 2.5.16
+# Hoof Records 2.5.17
+
+## 2.5.17 — Delete individual saved sessions
+
+- Previous Sessions now includes a visually distinct Delete session button on each finished session. Finish any active session first. Confirmation identifies the farm, mob, date, animal count, associated photo references and follow-up count. Cancel leaves data unchanged.
+- Deletion uses the exact session ID, removes its records and embedded follow-up tasks, and clears a matching finished active-session pointer. It never uses the farm name or animal number as the deletion key. Other sessions and their records are retained. Photos still referenced by other records are preserved.
+- The metadata update is attempted before deleting photo files, with best-effort rollback if a storage write fails. If photo cleanup fails, the operator receives an explicit warning; some unreferenced photo files may remain. LocalStorage and IndexedDB are not a single atomic transaction. Use a single open app instance for data changes; concurrent tabs are not fully transactional.
+- Deletion is permanent in the app. Previously exported reports, CSVs, calendar reminders and backup copies are not changed. Use an encrypted backup before deleting genuine farm records; restoring a full backup replaces current device data.
+- No storage key/schema changes, report template changes or treatment logic changes. The release cache and fingerprint are updated.
 
 ## 2.5.16 — Reopen saved sessions
 

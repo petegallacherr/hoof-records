@@ -190,6 +190,7 @@ async function deleteStoredPhotos(photoIds) {
     ids.forEach(id => store.delete(id));
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error || new Error("Photos could not be deleted."));
+    tx.onabort = () => reject(tx.error || new Error("Photo deletion was cancelled."));
   });
 }
 
@@ -1604,6 +1605,85 @@ function exportRecords(records, filename) {
   URL.revokeObjectURL(url);
 }
 
+// Delete only one finished session. Read strictly before any destructive change;
+// do not let a corrupt storage value silently fall back to an empty array.
+let deletingSession = false;
+async function deleteSession(sessionId) {
+  if (!sessionId || deletingSession) return;
+  if (byId("saveCowBtn").disabled) { alert("Wait until the animal has finished saving."); return; }
+  const read = () => {
+    const raw = [KEYS.records, KEYS.sessions, KEYS.active].map(key => localStorage.getItem(key));
+    const records = raw[0] === null ? [] : JSON.parse(raw[0]);
+    const sessions = raw[1] === null ? [] : JSON.parse(raw[1]);
+    const active = raw[2] === null ? null : JSON.parse(raw[2]);
+    if (!Array.isArray(records) || !Array.isArray(sessions) || records.some(r => !r || typeof r !== "object") || sessions.some(s => !s || typeof s !== "object") || (active !== null && (typeof active !== "object" || Array.isArray(active)))) throw new Error("Unexpected storage format");
+    return {raw, records, sessions, active};
+  };
+  let snapshot;
+  try { snapshot = read(); } catch (error) { console.error(error); alert("Saved data could not be read safely. Nothing was deleted."); return; }
+  const {raw, records, sessions, active} = snapshot;
+  if ([active, state.activeSession].some(s => s && !s.finished)) { alert("Finish your current session before deleting a saved session."); return; }
+  const matches = sessions.filter(s => s.id === sessionId);
+  if (matches.length !== 1 || !matches[0].finished) { alert("Only a single, finished saved session can be deleted. Refresh Previous Sessions and try again."); return; }
+  const session = matches[0];
+  const removed = records.filter(r => r.sessionId === sessionId);
+  const remaining = records.filter(r => r.sessionId !== sessionId);
+  const references = rows => rows.flatMap(r => Array.isArray(r.photoIds) ? r.photoIds.filter(id => typeof id === "string" && id) : []);
+  const retainedPhotoIds = new Set(references(remaining));
+  const photoIds = [...new Set(references(removed))].filter(id => !retainedPhotoIds.has(id));
+  const tasks = removed.filter(r => r.followup).length;
+  const date = session.startDateTime ? new Date(session.startDateTime).toLocaleDateString() : "Date not recorded";
+  if (!confirm(`Permanently delete this session?\n\n${session.farm || "Unnamed farm"} · ${session.mob || "No mob"} · ${date}\n${removed.length} animal record(s), ${photoIds.length} photo reference(s), ${tasks} follow-up task(s).\n\nOnly this session will be removed. This cannot be undone in the app. Previously exported reports, backups and calendar reminders are not deleted.\n\nMake sure you have a backup if these are real records.`)) return;
+  // Detect any changes since the confirmation was prepared (e.g. another tab).
+  const keys = [KEYS.records, KEYS.sessions, KEYS.active];
+  try { if (keys.some((key,i) => localStorage.getItem(key) !== raw[i])) { alert("Saved data changed. Nothing was deleted. Try again."); renderHistory(); return; } } catch (error) { alert("Storage is unavailable. Nothing was deleted."); return; }
+  deletingSession = true;
+  const progress = byId("deleteSessionProgress");
+  const touched = [];
+  try {
+    // Commit metadata before touching photos; if storage fails, restore only
+    // the keys successfully written and leave every photo intact.
+    const changes = [[KEYS.records, JSON.stringify(remaining)], [KEYS.sessions, JSON.stringify(sessions.filter(s => s.id !== sessionId))]];
+    if (active?.id === sessionId) changes.push([KEYS.active, null]);
+    for (const [key, value] of changes) {
+      if (value === null) localStorage.removeItem(key); else localStorage.setItem(key,value);
+      touched.push(key);
+    }
+  } catch (error) {
+    console.error(error);
+    let rollbackFailed = false;
+    for (const key of touched.reverse()) {
+      try { const value = raw[keys.indexOf(key)]; if (value === null) localStorage.removeItem(key); else localStorage.setItem(key,value); } catch (rollbackError) { rollbackFailed = true; console.error(rollbackError); }
+    }
+    deletingSession = false;
+    alert(rollbackFailed ? "Storage failed and the original session could not be fully restored. No photos were removed. Stop recording and check your backup before continuing." : "The session could not be deleted. Your records were restored and no photos were removed.");
+    renderHistory();
+    return;
+  }
+  if (state.activeSession?.id === sessionId) {
+    state.activeSession = null;
+    state.lastSavedRecord = null;
+    byId("farmInput").value = "";
+    byId("mobInput").value = "";
+    byId("headerSubtitle").textContent = `Private lameness recording · ${APP_VERSION}`;
+    byId("lastSaved").textContent = "No animals saved this session.";
+    clearCowForm(false);
+  }
+  // The modal keeps other actions on this tab out of the way while IndexedDB
+  // removes only photo IDs that are no longer referenced by another record.
+  let cleanupFailed = false;
+  try {
+    if (photoIds.length) {
+      progress.showModal();
+      await deleteStoredPhotos(photoIds);
+    }
+  } catch (error) { cleanupFailed = true; console.warn("Session removed; photo cleanup failed", error); }
+  finally { if (progress.open) progress.close(); deletingSession = false; }
+  showScreen("historyScreen");
+  if (cleanupFailed) alert("The selected session, records and follow-ups were removed, but some associated photo files could not be removed from local storage. Other sessions are unchanged. Contact IT for storage cleanup if needed.");
+  else showToast("Selected session deleted.");
+}
+
 function renderHistorySessions() {
   const sessionList = byId("historySessionList");
   if (!sessionList) return;
@@ -1666,7 +1746,14 @@ function renderHistorySessions() {
     main.appendChild(title);
     main.appendChild(meta);
     item.appendChild(main);
-    actions.append(reopen, button);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "session-delete-button secondary-button";
+    remove.dataset.deleteSession = session.id;
+    remove.textContent = "Delete session";
+    remove.disabled = deletingSession || !session.finished || !!(state.activeSession && !state.activeSession.finished);
+    remove.title = remove.disabled ? "Finish the active session before deleting" : "Permanently delete this session";
+    actions.append(reopen, button, remove);
     item.appendChild(actions);
     sessionList.appendChild(item);
   });
@@ -2107,8 +2194,11 @@ byId("historyBackBtn").addEventListener("click", () => {
 });
 
 byId("historySearch").addEventListener("input", renderHistory);
+byId("deleteSessionProgress").addEventListener("cancel", event => event.preventDefault());
 
 byId("historySessionList").addEventListener("click", event => {
+  const remove = event.target.closest("[data-delete-session]");
+  if (remove) { deleteSession(remove.dataset.deleteSession); return; }
   const reopen = event.target.closest("[data-reopen-session]");
   if (reopen) { reopenSession(reopen.dataset.reopenSession); return; }
   const button = event.target.closest("[data-resend-session-report]");

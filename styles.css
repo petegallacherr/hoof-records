@@ -1545,3 +1545,8 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
 .history-session-actions { display: grid; gap: 8px; min-width: 0; }
 .history-session-actions button { width: 100%; white-space: normal; min-height: 48px; font-size: 16px; padding: 10px 14px; }
 .history-session-actions button:disabled, #reopenSummaryBtn:disabled, #newSessionBtn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* 2.5.17 — separate destructive action from normal session controls */
+.history-session-actions .session-delete-button { color: #9b302b; border-color: #c9948e; background: #fff; font-weight: 700; margin-top: 4px; }
+#deleteSessionProgress { border: 2px solid var(--line); border-radius: 18px; background: #fff; color: var(--text); padding: 24px; width: min(90vw, 420px); text-align: center; }
+#deleteSessionProgress::backdrop { background: rgba(0,0,0,.45); }
