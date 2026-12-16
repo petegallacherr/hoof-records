@@ -1,4 +1,4 @@
-const RELEASE = "2.5.14";
+const RELEASE = "2.5.15";
 importScripts(`./report-config.js?v=${RELEASE}`);
 const reportSettings = globalThis.HOOF_RECORDS_REPORT_CONFIG;
 if (reportSettings.release !== RELEASE || !reportSettings.profiles[reportSettings.activeProfile]) throw new Error("Report profile release mismatch");
@@ -9,7 +9,7 @@ const CACHE = CACHE_PREFIX + RELEASE;
 const CORE_FILES = [
   `./brand-fonts.css?v=${RELEASE}`,
   "./index.html", `./styles.css?v=${RELEASE}`, `./report.css?v=${RELEASE}`,
-  `./config.js?v=${RELEASE}`, `./app.js?v=${RELEASE}`,
+  `./config.js?v=${RELEASE}`, `./app.js?v=${RELEASE}`, `./followup.js?v=${RELEASE}`,
   ...["report-config", "report-data", "report", "report-pdf"].map(name => `./${name}.js?v=${RELEASE}`),
   ...new Set(reportLogos), "./manifest.webmanifest", "./icon-192.png", `./icon-192.png?v=${RELEASE}`,
   "./icon-512.png", `./icon-512.png?v=${RELEASE}`, "./icon-maskable-512.png", `./icon-maskable-512.png?v=${RELEASE}`, "./apple-touch-icon.png", `./apple-touch-icon.png?v=${RELEASE}`
@@ -30,6 +30,7 @@ self.addEventListener("install", event => {
         throw new Error("Release assets do not match");
       }
       if (!["report-config", "report-data", "report", "report-pdf"].every(name => html.includes(`./${name}.js?v=${RELEASE}`))) throw new Error("Report scripts do not match release");
+      if (!html.includes(`./followup.js?v=${RELEASE}`)) throw new Error("Missing follow-up script");
       if (!html.includes(`./brand-fonts.css?v=${RELEASE}`)) throw new Error("Missing typography stylesheet");
     } catch (error) {
       await caches.delete(CACHE);

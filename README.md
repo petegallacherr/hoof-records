@@ -1,4 +1,13 @@
-# Hoof Records 2.5.14
+# Hoof Records 2.5.15
+
+## 2.5.15 — Follow-up management (field-test release)
+
+- Revisit, Arrange Vet Visit and Claw Amp Candidate outcomes preselect a follow-up task. Monitor is optional. One task per animal record; choose the action, responsible role, date and optional instructions. There is no default clinical interval. Undated tasks are shown under Needs scheduling. Changing outcomes updates the suggested action; verify it before saving. Repeat Last Treatment does not copy follow-up dates or notes.
+- Follow-up Manager on the start screen and Session follow-ups on the summary screen group tasks by farm and show overdue, due today, upcoming and unscheduled counts. Edit, manually mark vet notified, complete or reopen tasks. Existing historical records are not automatically assigned retrospective tasks.
+- Veterinary handover opens an editable draft for the selected farm and current filter/scope. The operator chooses recipients and sends it. Photos remain available through the separate existing Share with Vet flow, never in the Farmer Report or calendar export.
+- Calendar reminders download an .ics file containing one event per farm/date for displayed open, dated tasks, at 09:00 local calendar time with a requested alert at event start. Import into an approved work calendar and verify the date, time and alert. Calendar clients may ignore alarms or duplicate re-imported events. Calendar events are not synchronised or cancelled by this app when a task changes. No automatic email or push notifications; role assignment is local and does not notify another person.
+- `followup.js` contains the workflow; `record.followup` is an optional additive object stored with the animal. Existing storage keys and schema remain unchanged. Full backups include it through the records array, and undo/delete removes the corresponding task. No changes to the clinical recording rules, report renderers, CSV schema, photos, branding or approved hosting. New file is included in the release shell cache.
+- Protect exported handover and calendar files as farm data. Calendar exports include farm and animal IDs; use approved work accounts only. Complete and back up active sessions before deployment.
 
 ## 2.5.14 — Automatic birth-ID separators
 

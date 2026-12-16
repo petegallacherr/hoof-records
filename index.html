@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#3b3e40" />
-  <title>Hoof Records 2.5.14</title>
-  <link rel="stylesheet" href="./brand-fonts.css?v=2.5.14">
-  <link rel="stylesheet" href="./styles.css?v=2.5.14">
+  <title>Hoof Records 2.5.15</title>
+  <link rel="stylesheet" href="./brand-fonts.css?v=2.5.15">
+  <link rel="stylesheet" href="./styles.css?v=2.5.15">
 
   <meta name="description" content="Offline hoof-trimming and lameness session records for phones and tablets.">
   <meta name="application-name" content="Hoof Records">
@@ -15,9 +15,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hoof Records">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.5.14">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.5.14">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.5.14">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.5.15">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.5.15">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.5.15">
 </head>
 <body>
   <div id="portraitOnlyOverlay" class="portrait-only-overlay" aria-live="polite">
@@ -33,7 +33,7 @@
         <div class="brand-mark">HR</div>
         <div>
           <h1>Hoof Records</h1>
-          <p id="headerSubtitle">Private lameness recording · 2.5.14</p>
+          <p id="headerSubtitle">Private lameness recording · 2.5.15</p>
         </div>
       </div>
 
@@ -63,10 +63,12 @@
 
             <button id="startSessionBtn" class="primary-xl start-action-button" type="button">Start session</button>
             <button id="viewPreviousSessionsBtn" class="secondary-button start-history-button start-action-button" type="button">View previous sessions</button>
+            <button id="followupStartBtn" class="secondary-button start-history-button start-action-button" type="button">Follow-up Manager</button>
+            <p id="fuStartHint" class="fu-meta" aria-live="polite"></p>
             <p class="privacy-note">Records stay on this device until you export or clear them.</p>
-            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-2513-NZ-A84C2F51</span></p>
+            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-2515-NZ-FE8C2D71</span></p>
             <div class="app-update-panel" aria-label="App updates">
-              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.5.14</span></p>
+              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.5.15</span></p>
               <p id="appUpdateStatus" role="status" aria-live="polite">Update check will start shortly…</p>
               <button id="checkAppUpdateBtn" class="secondary-button" type="button">Check for updates</button>
               <button id="applyAppUpdateBtn" class="primary-xl hidden" type="button">Update now</button>
@@ -315,6 +317,19 @@
               </div>
             </div>
 
+            <div id="fuForm" class="section-block fu-form hidden">
+              <div class="section-heading"><h2>Follow-up</h2><span>Arrange follow-up</span></div>
+              <label class="fu-toggle"><input type="checkbox" id="fuEnabled"> Create follow-up task</label>
+              <div id="fuFields" class="hidden">
+                <label for="fuAction">Action</label><select id="fuAction"><option>Contact farmer</option><option>Revisit animal</option><option>Contact vet</option><option>Veterinary visit</option><option>Veterinary assessment</option></select>
+                <label for="fuOwner">Responsible person</label><select id="fuOwner"><option>Technician</option><option>Veterinarian</option></select>
+                <label for="fuDate">Follow-up date</label>
+                <div class="fu-quick"><button type="button" class="secondary-button" data-fu-days="1">1 day</button><button type="button" class="secondary-button" data-fu-days="3">3 days</button><button type="button" class="secondary-button" data-fu-days="7">7 days</button><button type="button" class="secondary-button" data-fu-days="14">14 days</button></div>
+                <input type="date" id="fuDate"><p class="fu-meta">Choose the date appropriate for this animal. Leave blank to schedule later. One follow-up task per animal record.</p>
+                <label for="fuNote">Follow-up instructions</label><textarea id="fuNote" rows="2" maxlength="500" placeholder="Optional instructions"></textarea>
+              </div>
+            </div>
+
             <div class="section-block">
               <label for="notes">Notes</label>
               <textarea id="notes" rows="3" placeholder="Optional notes"></textarea>
@@ -399,6 +414,7 @@
           <button id="farmerReportBtn" type="button" class="primary-xl">Farmer Report</button>
           <button id="shareFarmerReportBtn" type="button" class="primary-xl">Email / Share Farmer Report</button>
           <button id="exportCsvBtn" type="button" class="secondary-button">Export CSV + Email</button>
+          <button id="followupSessionBtn" type="button" class="secondary-button">Session follow-ups</button>
           <button id="backToRecordsBtn" type="button" class="secondary-button">View records</button>
         </div>
         <p class="email-export-note">
@@ -424,6 +440,16 @@
           </div>
         </div>
       </section>
+
+      <section id="followupScreen" class="screen">
+        <div class="summary-header"><div><span class="eyebrow">CONTINUITY OF CARE</span><h2>Follow-up Manager</h2><p id="fuScopeText"></p></div><button id="fuBackBtn" type="button" class="secondary-button">Back</button></div>
+        <div class="fu-stats"><div class="fu-stat fu-late"><strong id="fuOverdue">0</strong><span>Overdue</span></div><div class="fu-stat fu-today"><strong id="fuToday">0</strong><span>Due today</span></div><div class="fu-stat fu-done"><strong id="fuUpcoming">0</strong><span>Upcoming</span></div><div class="fu-stat "><strong id="fuUnscheduled">0</strong><span>Needs scheduling</span></div></div>
+        <div class="fu-buttons"><button type="button" id="fuAllBtn" class="secondary-button">All sessions</button><button type="button" id="fuCurrentBtn" class="secondary-button">This session</button></div>
+        <label for="fuFilter">Show</label><select id="fuFilter"><option value="open">Open follow-ups</option><option value="due">Due today / overdue</option><option value="complete">Completed</option><option value="all">All follow-ups</option></select>
+        <p class="fu-meta">Tasks are stored on this device. Calendar alerts require importing the downloaded file. Vet handover opens a draft; it does not send automatically.</p>
+        <div id="fuList"></div>
+      </section>
+      <dialog id="fuEmailDialog" class="fu-dialog"><h2 id="fuEmailTitle">Veterinary follow-up</h2><p>Review the draft and select the appropriate vet in your email app. Photos are shared separately with the vet.</p><textarea id="fuEmailText" rows="12" aria-label="Veterinary handover draft"></textarea><div class="fu-buttons"><button id="fuEmailOpen" class="primary-xl" type="button">Open email draft</button><button id="fuEmailDownload" class="secondary-button" type="button">Download text</button><button id="fuEmailClose" class="secondary-button" type="button">Close</button></div></dialog>
 
       <section id="historyScreen" class="screen">
         <div class="summary-header">
@@ -525,11 +551,12 @@
     </nav>
   </div>
 
-  <script src="./config.js?v=2.5.14" defer></script>
-  <script src="./report-config.js?v=2.5.14" defer></script>
-  <script src="./report-data.js?v=2.5.14" defer></script>
-  <script src="./report.js?v=2.5.14" defer></script>
-  <script src="./report-pdf.js?v=2.5.14" defer></script>
-  <script src="./app.js?v=2.5.14" defer></script>
+  <script src="./config.js?v=2.5.15" defer></script>
+  <script src="./report-config.js?v=2.5.15" defer></script>
+  <script src="./report-data.js?v=2.5.15" defer></script>
+  <script src="./report.js?v=2.5.15" defer></script>
+  <script src="./report-pdf.js?v=2.5.15" defer></script>
+  <script src="./followup.js?v=2.5.15" defer></script>
+  <script src="./app.js?v=2.5.15" defer></script>
 </body>
 </html>

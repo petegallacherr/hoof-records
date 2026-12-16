@@ -731,7 +731,7 @@ function showScreen(id) {
   });
 
   const inSession = !!state.activeSession;
-  byId("bottomNav").classList.toggle("hidden", !inSession || id === "recordScreen");
+  byId("bottomNav").classList.toggle("hidden", !inSession || id === "recordScreen" || id === "followupScreen");
   byId("finishSessionBtn").classList.toggle("hidden", !inSession || id !== "recordScreen");
 
   if (id === "summaryScreen") renderSummary();
@@ -751,6 +751,7 @@ function setMultiChoice(groupName, values) {
   document.querySelectorAll(`[data-group="${groupName}"] button`).forEach(btn => {
     btn.classList.toggle("selected", values.includes(btn.dataset.value));
   });
+  if (groupName === "outcome") window.HoofFollowup.onOutcomes(values);
 }
 
 document.querySelectorAll("[data-group]").forEach(group => {
@@ -1047,6 +1048,7 @@ function clearCowForm(focus = true) {
   setSingleChoice("lesion", "");
   setMultiChoice("treatment", []);
   setMultiChoice("outcome", []);
+  window.HoofFollowup.resetForm();
   clearMedicine("nsaid");
   clearMedicine("antibiotic");
   byId("nsaidDoseMl").value = "";
@@ -1148,6 +1150,7 @@ async function saveCow() {
     antibioticMeatWhp: allTreatments.includes("Antibiotic") ? byId("antibioticMeatWhp").value : "",
     antibioticMeatUnit: allTreatments.includes("Antibiotic") ? byId("antibioticMeatUnit").value : "",
     outcome: [...state.outcome],
+    followup: window.HoofFollowup.capture(),
     localAnaestheticDoseMl: allTreatments.includes("Nerve") ? byId("localAnaestheticDoseMl").value : "",
     photoIds,
     notes: byId("notes").value.trim()
@@ -1221,6 +1224,7 @@ function repeatLastTreatment() {
   setMultiChoice("foot", []);
   setSingleChoice("lesion", "");
   setMultiChoice("treatment", []);
+  window.HoofFollowup.resetForm();
   setMultiChoice("outcome", Array.isArray(last.outcome) ? last.outcome : (last.outcome ? [last.outcome] : []));
   renderHoofAssignments();
   updateMedicinePanels();
@@ -2069,7 +2073,7 @@ byId("antibioticDrug").addEventListener("change", event => {
 });
 
 byId("clearAllBtn").addEventListener("click", async () => {
-  if (!confirm("Delete all saved records, sessions, and cow photos from this device?")) return;
+  if (!confirm("Delete all saved records, sessions, follow-ups and animal photos from this device?")) return;
   localStorage.removeItem(KEYS.records);
   localStorage.removeItem(KEYS.sessions);
   localStorage.removeItem(KEYS.active);
@@ -2250,3 +2254,5 @@ async function initialiseAppUpdates() {
   // Let the first frame render before doing network update work. Manual checks remain immediate.
   requestAnimationFrame(() => setTimeout(checkForUpdates, 1000));
 }
+
+window.HoofFollowup.init();
