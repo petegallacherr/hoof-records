@@ -1,4 +1,15 @@
-# Hoof Records 2.5.15 — Release Testing Checklist
+# Hoof Records 2.5.16 — Release Testing Checklist
+
+## 2.5.16 — Reopen saved sessions
+
+- Previous Sessions offers Reopen session (or Resume session for an unfinished session) and Resend Farmer Report. The session summary also offers Reopen session. Empty saved sessions can be resumed; report resend is disabled for these.
+- Reopening keeps the existing session ID, original farm, mob, operator and start time. The last completion timestamp is retained in `lastCompletedAt`; finishing again records the new end time. Existing animal records, photo references and follow-up tasks are not copied or modified. The last saved animal and ID mode are restored. New entries append to the same session; reports and CSV exports generated afterwards include them. Previously sent reports and exported calendar events are not automatically revised.
+- Confirmation identifies the session before reopening; another unfinished active session must be finished first. Finishing with an unsaved entry requires confirmation. Reopening does not edit individual historical records; use a separate new session for a separate visit. Approved hosting is still required for reopening. Storage keys/schema, Farmer Report templates, follow-up logic and backups remain unchanged.
+- Back up the device before deploying. Test with fictional records first.
+
+- [x] Chromium DOM simulation at 390px with mocked localStorage and approved hosting: history reopen/cancel, original session ID and count, restart recovery from stored snapshot, blocked switch to different active session, append numeric animal and follow-up, original records and photo IDs retained, finish and reopen from summary, unsaved-entry warning, history resend control present, no horizontal overflow or script errors.
+- [ ] Live approved-site service worker and Android phone tests; test real stored photos, encrypted backup/restore, both generated reports, CSV and calendar exports with a reopened session. Navigation to the live URL was blocked in the test environment.
+
 
 ## 2.5.15 — Follow-up management (field-test release)
 

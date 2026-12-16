@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#3b3e40" />
-  <title>Hoof Records 2.5.15</title>
-  <link rel="stylesheet" href="./brand-fonts.css?v=2.5.15">
-  <link rel="stylesheet" href="./styles.css?v=2.5.15">
+  <title>Hoof Records 2.5.16</title>
+  <link rel="stylesheet" href="./brand-fonts.css?v=2.5.16">
+  <link rel="stylesheet" href="./styles.css?v=2.5.16">
 
   <meta name="description" content="Offline hoof-trimming and lameness session records for phones and tablets.">
   <meta name="application-name" content="Hoof Records">
@@ -15,9 +15,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hoof Records">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.5.15">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.5.15">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.5.15">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.5.16">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.5.16">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.5.16">
 </head>
 <body>
   <div id="portraitOnlyOverlay" class="portrait-only-overlay" aria-live="polite">
@@ -33,7 +33,7 @@
         <div class="brand-mark">HR</div>
         <div>
           <h1>Hoof Records</h1>
-          <p id="headerSubtitle">Private lameness recording · 2.5.15</p>
+          <p id="headerSubtitle">Private lameness recording · 2.5.16</p>
         </div>
       </div>
 
@@ -66,9 +66,9 @@
             <button id="followupStartBtn" class="secondary-button start-history-button start-action-button" type="button">Follow-up Manager</button>
             <p id="fuStartHint" class="fu-meta" aria-live="polite"></p>
             <p class="privacy-note">Records stay on this device until you export or clear them.</p>
-            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-2515-NZ-FE8C2D71</span></p>
+            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-2516-NZ-C4A9E8B2</span></p>
             <div class="app-update-panel" aria-label="App updates">
-              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.5.15</span></p>
+              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.5.16</span></p>
               <p id="appUpdateStatus" role="status" aria-live="polite">Update check will start shortly…</p>
               <button id="checkAppUpdateBtn" class="secondary-button" type="button">Check for updates</button>
               <button id="applyAppUpdateBtn" class="primary-xl hidden" type="button">Update now</button>
@@ -384,7 +384,7 @@
       <section id="summaryScreen" class="screen">
         <div class="summary-header">
           <div>
-            <span class="eyebrow">SESSION COMPLETE</span>
+            <span id="summaryState" class="eyebrow">SESSION COMPLETE</span>
             <h2 id="summaryTitle">Session summary</h2>
             <p id="summarySub"></p>
           </div>
@@ -411,6 +411,7 @@
         </div>
 
         <div class="summary-actions">
+          <button id="reopenSummaryBtn" type="button" class="secondary-button">Reopen session</button>
           <button id="farmerReportBtn" type="button" class="primary-xl">Farmer Report</button>
           <button id="shareFarmerReportBtn" type="button" class="primary-xl">Email / Share Farmer Report</button>
           <button id="exportCsvBtn" type="button" class="secondary-button">Export CSV + Email</button>
@@ -463,7 +464,7 @@
 
         <div class="history-sessions-card">
           <h3>Previous sessions</h3>
-          <p class="history-sessions-note">Resend a Farmer Report from any saved session on this device.</p>
+          <p class="history-sessions-note">Reopen a saved session to add animals, or resend its Farmer Report. Use a new session for a separate visit.</p>
           <div id="historySessionList" class="history-session-list"></div>
         </div>
 
@@ -551,12 +552,12 @@
     </nav>
   </div>
 
-  <script src="./config.js?v=2.5.15" defer></script>
-  <script src="./report-config.js?v=2.5.15" defer></script>
-  <script src="./report-data.js?v=2.5.15" defer></script>
-  <script src="./report.js?v=2.5.15" defer></script>
-  <script src="./report-pdf.js?v=2.5.15" defer></script>
-  <script src="./followup.js?v=2.5.15" defer></script>
-  <script src="./app.js?v=2.5.15" defer></script>
+  <script src="./config.js?v=2.5.16" defer></script>
+  <script src="./report-config.js?v=2.5.16" defer></script>
+  <script src="./report-data.js?v=2.5.16" defer></script>
+  <script src="./report.js?v=2.5.16" defer></script>
+  <script src="./report-pdf.js?v=2.5.16" defer></script>
+  <script src="./followup.js?v=2.5.16" defer></script>
+  <script src="./app.js?v=2.5.16" defer></script>
 </body>
 </html>

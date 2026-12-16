@@ -1,4 +1,12 @@
-# Hoof Records 2.5.15 — IT Handover
+# Hoof Records 2.5.16 — IT Handover
+
+## 2.5.16 — Reopen saved sessions
+
+- Previous Sessions offers Reopen session (or Resume session for an unfinished session) and Resend Farmer Report. The session summary also offers Reopen session. Empty saved sessions can be resumed; report resend is disabled for these.
+- Reopening keeps the existing session ID, original farm, mob, operator and start time. The last completion timestamp is retained in `lastCompletedAt`; finishing again records the new end time. Existing animal records, photo references and follow-up tasks are not copied or modified. The last saved animal and ID mode are restored. New entries append to the same session; reports and CSV exports generated afterwards include them. Previously sent reports and exported calendar events are not automatically revised.
+- Confirmation identifies the session before reopening; another unfinished active session must be finished first. Finishing with an unsaved entry requires confirmation. Reopening does not edit individual historical records; use a separate new session for a separate visit. Approved hosting is still required for reopening. Storage keys/schema, Farmer Report templates, follow-up logic and backups remain unchanged.
+- Back up the device before deploying. Test with fictional records first.
+
 
 ## 2.5.15 — Follow-up management (field-test release)
 

@@ -982,6 +982,56 @@ function makeSessionId() {
   return `session-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+// Reuse the saved session ID; never copy animal records or follow-up tasks.
+function reopenSession(sessionId) {
+  if (!APPROVED_DEPLOYMENT) {
+    alert("This installation is not approved for reopening sessions. Existing records and reports remain available.");
+    return;
+  }
+  if (byId("saveCowBtn").disabled) { showToast("Wait until the animal has finished saving.", true); return; }
+  const sessions = allSessions();
+  const index = sessions.findIndex(session => session.id === sessionId);
+  if (index < 0) { alert("That saved session could not be found."); return; }
+  const saved = sessions[index];
+  const active = state.activeSession || loadJSON(KEYS.active, null);
+  if (active && !active.finished && active.id !== sessionId) {
+    alert("Finish your current session before reopening a different one. Your current records have not been changed.");
+    return;
+  }
+  if (state.activeSession?.id === sessionId && !state.activeSession.finished) {
+    showScreen("recordScreen");
+    return;
+  }
+  const count = recordsForSession(sessionId).length;
+  const date = saved.startDateTime ? new Date(saved.startDateTime).toLocaleDateString() : "Date not recorded";
+  if (!confirm(`${saved.finished ? "Reopen" : "Resume"} ${saved.farm || "this session"} · ${saved.mob || "No mob"} · ${date}?\n\n${count} existing animal record(s) will be retained. New entries will be added to this same session. Previously sent reports will not be updated automatically.`)) return;
+  const reopened = { ...saved, finished: false };
+  // Retain the last completion timestamp separately; the session is now open.
+  if (saved.endDateTime) reopened.lastCompletedAt = saved.endDateTime;
+  delete reopened.endDateTime;
+  const previousActive = localStorage.getItem(KEYS.active);
+  try {
+    saveJSON(KEYS.active, reopened);
+    saveJSON(KEYS.sessions, sessions.map((session, i) => i === index ? reopened : session));
+  } catch (error) {
+    try { if (previousActive === null) localStorage.removeItem(KEYS.active); else localStorage.setItem(KEYS.active, previousActive); } catch (rollbackError) { console.error(rollbackError); }
+    console.error(error);
+    alert("The session could not be reopened. Check device storage and try again. Existing animal records were not changed.");
+    return;
+  }
+  state.activeSession = reopened;
+  state.lastSavedRecord = currentSessionRecords().slice(-1)[0] || null;
+  clearCowForm(false);
+  setAnimalIdMode(/[^0-9]/.test(String(state.lastSavedRecord?.cow ?? "")));
+  byId("lastSaved").textContent = state.lastSavedRecord
+    ? `Last saved: Animal ${state.lastSavedRecord.cow} · Score ${state.lastSavedRecord.severity} · ${footText(state.lastSavedRecord)}`
+    : "No animals saved this session.";
+  updateSessionHeader();
+  showScreen("recordScreen");
+  window.scrollTo(0, 0);
+  showToast("Session reopened — existing records retained.");
+}
+
 function startSession() {
   if (!APPROVED_DEPLOYMENT) { alert("This installation is not approved for new sessions. Existing data remains available."); return; }
   const farm = byId("farmInput").value.trim();
@@ -1076,7 +1126,7 @@ function showToast(message, isError = false) {
 }
 
 async function saveCow() {
-  if (!state.activeSession) return;
+  if (!state.activeSession || state.activeSession.finished || byId("saveCowBtn").disabled) return;
 
   const rawId = byId("cowNumber").value.trim();
   const cow = byId("cowNumber").inputMode === "text" ? formatBirthId(rawId, false) : rawId;
@@ -1314,7 +1364,10 @@ function refreshSessionStats() {
 }
 
 function finishSession() {
-  if (!state.activeSession) return;
+  if (!state.activeSession || state.activeSession.finished) return;
+  if (byId("saveCowBtn").disabled) { showToast("Wait until the animal has finished saving.", true); return; }
+  const unsaved = byId("cowNumber").value.trim() || byId("notes").value.trim() || state.severity || state.activeFoot || Object.keys(state.hoofDetails).length || state.outcome.length || state.pendingPhotos.length;
+  if (unsaved && !confirm("There is an unsaved animal entry. Finish the session and discard this entry? Saved animals will be retained.")) return;
   const records = currentSessionRecords();
 
   if (!records.length && !confirm("Finish this session without any animal records?")) return;
@@ -1329,6 +1382,7 @@ function finishSession() {
   );
   saveJSON(KEYS.sessions, sessions);
 
+  clearCowForm(false);
   showScreen("summaryScreen");
 }
 
@@ -1342,6 +1396,10 @@ function renderSummary() {
   if (!state.activeSession) return;
 
   const records = currentSessionRecords();
+  byId("summaryState").textContent = state.activeSession.finished ? "SESSION COMPLETE" : "SESSION IN PROGRESS";
+  byId("reopenSummaryBtn").textContent = state.activeSession.finished ? "Reopen session" : "Resume recording";
+  byId("reopenSummaryBtn").disabled = !APPROVED_DEPLOYMENT;
+  byId("newSessionBtn").disabled = !state.activeSession.finished;
   byId("summaryTitle").textContent = state.activeSession.farm;
   byId("summarySub").textContent = [
     state.activeSession.mob,
@@ -1556,7 +1614,6 @@ function renderHistorySessions() {
       session,
       records: records.filter(record => record.sessionId === session.id)
     }))
-    .filter(item => item.records.length)
     .sort((a, b) =>
       new Date(b.session.startDateTime || 0) - new Date(a.session.startDateTime || 0)
     );
@@ -1565,7 +1622,7 @@ function renderHistorySessions() {
 
   if (!sessions.length) {
     sessionList.innerHTML =
-      '<div class="last-saved">No saved sessions with animal records yet.</div>';
+      '<div class="last-saved">No saved sessions yet.</div>';
     return;
   }
 
@@ -1587,19 +1644,30 @@ function renderHistorySessions() {
     meta.textContent = [
       dateText,
       session.mob || "No mob",
-      `${sessionRecords.length} cow${sessionRecords.length === 1 ? "" : "s"}`
+      `${sessionRecords.length} animal${sessionRecords.length === 1 ? "" : "s"}`,
+      session.finished ? "Finished" : "In progress"
     ].join(" · ");
 
+    const actions = document.createElement("div");
+    actions.className = "history-session-actions";
+    const reopen = document.createElement("button");
+    reopen.type = "button";
+    reopen.className = "primary-xl";
+    reopen.dataset.reopenSession = session.id;
+    reopen.textContent = session.finished ? "Reopen session" : "Resume session";
+    reopen.disabled = !APPROVED_DEPLOYMENT;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "secondary-button";
+    button.disabled = !sessionRecords.length;
     button.dataset.resendSessionReport = session.id;
     button.textContent = "Resend Farmer Report";
 
     main.appendChild(title);
     main.appendChild(meta);
     item.appendChild(main);
-    item.appendChild(button);
+    actions.append(reopen, button);
+    item.appendChild(actions);
     sessionList.appendChild(item);
   });
 }
@@ -1673,6 +1741,7 @@ function renderHistory() {
 }
 
 function newSession() {
+  if (state.activeSession && !state.activeSession.finished) { alert("Finish your current session before starting a new one."); return; }
   state.activeSession = null;
   state.lastSavedRecord = null;
   localStorage.removeItem(KEYS.active);
@@ -1951,6 +2020,7 @@ byId("repeatLastBtn").addEventListener("click", repeatLastTreatment);
 byId("undoBtn").addEventListener("click", undoLastCow);
 byId("finishSessionBtn").addEventListener("click", finishSession);
 byId("newSessionBtn").addEventListener("click", newSession);
+byId("reopenSummaryBtn").addEventListener("click", () => { if (state.activeSession) reopenSession(state.activeSession.id); });
 byId("farmerReportBtn").addEventListener("click", createFarmerReport);
 byId("shareFarmerReportBtn").addEventListener("click", shareFarmerReport);
 byId("clearActiveHoofBtn").addEventListener("click", clearActiveHoof);
@@ -2039,6 +2109,8 @@ byId("historyBackBtn").addEventListener("click", () => {
 byId("historySearch").addEventListener("input", renderHistory);
 
 byId("historySessionList").addEventListener("click", event => {
+  const reopen = event.target.closest("[data-reopen-session]");
+  if (reopen) { reopenSession(reopen.dataset.reopenSession); return; }
   const button = event.target.closest("[data-resend-session-report]");
   if (!button) return;
 
@@ -2095,7 +2167,10 @@ byId("restoreBackupInput").addEventListener("change", async event => {
 });
 
 document.querySelectorAll("[data-nav]").forEach(button => {
-  button.addEventListener("click", () => showScreen(button.dataset.nav));
+  button.addEventListener("click", () => {
+    if (button.dataset.nav === "recordScreen" && state.activeSession?.finished) reopenSession(state.activeSession.id);
+    else showScreen(button.dataset.nav);
+  });
 });
 
 byId("deploymentWarning").classList.toggle("hidden", APPROVED_DEPLOYMENT);
@@ -2160,7 +2235,7 @@ async function initialiseAppUpdates() {
     apply.classList.toggle("hidden", !available);
     apply.disabled = applying;
     check.disabled = busy || applying;
-    byId("startSessionBtn").disabled = applying;
+    byId("startSessionBtn").disabled = applying || !APPROVED_DEPLOYMENT;
     byId("viewPreviousSessionsBtn").disabled = applying;
     notice.classList.toggle("hidden", !available || onStart());
     notice.textContent = available ? "App update ready. Finish your session and return to the start screen to update." : "";

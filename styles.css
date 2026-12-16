@@ -1540,3 +1540,8 @@ label, .start-card label, .record-card label, .field-label, .eyebrow, .section-h
 
 #followupScreen { padding: 12px 16px 32px; max-width: 900px; margin: 0 auto; }
 #followupScreen .summary-header { margin-bottom: 12px; }
+
+/* 2.5.16 — saved session actions */
+.history-session-actions { display: grid; gap: 8px; min-width: 0; }
+.history-session-actions button { width: 100%; white-space: normal; min-height: 48px; font-size: 16px; padding: 10px 14px; }
+.history-session-actions button:disabled, #reopenSummaryBtn:disabled, #newSessionBtn:disabled { opacity: .55; cursor: not-allowed; }
