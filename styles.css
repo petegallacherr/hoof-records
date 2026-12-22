@@ -1588,3 +1588,37 @@ dialog.photo-modal::backdrop { background: rgba(59,62,64,.75); }
 .extras-body button {border:1px solid var(--line);background:white;color:var(--slate);border-radius:11px;font-weight:700;font-size:16px;min-height:50px;padding:8px 5px;overflow-wrap:anywhere}
 .extras-body button:last-child:nth-child(odd) {grid-column:1/-1}
 .extras-body button[aria-pressed=true] {background:var(--button);border:2px solid #708451;color:var(--charcoal)}
+
+/* Hoof map */
+#hoofMap [hidden],#hoofMap[hidden],#treatmentHint[hidden]{display:none!important}
+#hoofMap{margin:12px auto;max-width:510px;color:#343d40}
+#hoofMap .switch,#hoofMap .grid,#hoofMap #key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+#hoofMap button,#change{min-width:0;min-height:46px;padding:7px;border:1px solid #bcaa9b;border-radius:11px;background:#fffefa;color:#343d40;font-size:15px;font-weight:600;touch-action:manipulation}
+#hoofMap button[aria-pressed=true]{background:#bcd09d;border-color:#708759}
+#hoofMap button:disabled{opacity:.48}
+#hoofMap p,#treatmentHint{font-size:14px;text-align:center;margin:7px 0}
+#hoofMap .labels{display:flex;justify-content:space-around;font:bold 12px monospace;text-transform:uppercase;padding-top:4px}
+#hoofMap #map{display:block;width:100%;max-height:365px}
+#hoofMap .zone{stroke:#38454b;stroke-linejoin:round;stroke-width:2;cursor:pointer;touch-action:manipulation}
+#hoofMap .zone[aria-pressed=true]{fill:#324544;stroke:#182e30;stroke-width:3}
+#hoofMap .zone.bruised[aria-pressed=true]{fill:#865335}
+#hoofMap .mark{font:bold 13px Arial;pointer-events:none;text-anchor:middle;fill:#243637}
+#hoofMap .picked{fill:white}
+#hoofMap .side svg{width:66px;display:block;margin:auto}
+#hoofMap .side span{display:block;font-size:12px}
+#hoofMap label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+#hoofMap input{height:22px;width:22px;margin:0}
+#areas>div{display:flex;gap:6px;margin:5px 0}
+#areas button:first-child{flex:1;text-align:left}
+#areas button:last-child{min-width:46px;font-size:22px}
+#sound,#change,#flip{width:100%;margin-top:5px}
+#hoofMap summary{cursor:pointer;font-weight:bold;padding:13px 5px;text-align:center}
+#key i{display:grid;place-items:center;min-width:26px;height:26px;font:bold 13px monospace;border-radius:7px}
+#key>div{font-size:13px}
+#hoofTabsSection .foot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#hoofTabsSection button{padding:4px;min-height:60px}
+#hoofTabsSection button strong{font-size:22px}
+#hoofTabsSection button span{font-size:12px}
+
+#mapFoot{text-align:center;font-size:19px;margin:0}
+#hoofMap #mapStatus{background:#404650;color:white;min-height:48px;display:grid;align-items:center;border-radius:10px;padding:4px;font-weight:600;line-height:1.25}

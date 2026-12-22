@@ -1,4 +1,12 @@
-# Hoof Records 2.6.1 — Release Notes
+# Hoof Records 2.6.2 — Release Notes
+
+## 2.6.2 — Multi-area hoof map
+
+Choose the foot and check the claw labels. Tap one or more areas or use Buttons. Tap again to remove an area. Bruise fills unmarked sole areas on the chosen claw. Select a finding in the list to edit its lesion or description. Use No lesion found for a routine trim.
+
+Severity remains an animal score. Crossing into 3–5 suggests Block and NSAID on the active affected hoof and when a new hoof gets its first finding. Earlier hooves retain their treatments. Footrot suggests Antibiotic. Review each hoof before saving. Removing the trigger clears untouched automatic choices. Entered medicines remain for review. The map is a recording shortcut and all suggested findings need checking.
+
+The report counts each distinct lesion type once per hoof. The animal table and CSV Hoof Details column include the marked regions. Treatments apply to the hoof as a whole. Use last treatment omits specific map areas, stones and descriptions. Verify findings and doses for the new animal.
 
 ## 2.6.1 — PDF row alignment
 

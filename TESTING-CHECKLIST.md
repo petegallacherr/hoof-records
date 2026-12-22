@@ -1,4 +1,14 @@
-# Hoof Records 2.6.1 — Release Testing Checklist
+# Hoof Records 2.6.2 — Release Testing Checklist
+
+## 2.6.2 — Multi-area hoof map
+
+Test on each phone with fictional data before field use.
+
+- Verify the version, older reports, photos, encrypted backups and offline restart.
+- Check left and right labels, multiple regions, both claws, switching feet and clearing one region.
+- Verify routine trims, scores 1–5, manual overrides and medication details. Confirm each actual treatment before saving.
+- Check the CSV, both farmer report formats, previous sessions and follow-ups. Verify repeated areas count once per lesion per hoof.
+
 
 ## 2.6.1 — PDF row alignment
 

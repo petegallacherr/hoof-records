@@ -1,4 +1,8 @@
-# Hoof Records 2.6.1 — report customisation for IT
+# Hoof Records 2.6.2 — report customisation for IT
+
+## 2.6.2 — Multi-area hoof map
+
+Use findingLines for the individual findings and findingNames for distinct types per hoof. farmerHoofRows supplies the screen and PDF templates. Preserve line breaks within the lesion column.
 
 ## 2.6.1 — PDF row alignment
 

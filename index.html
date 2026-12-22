@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#3b3e40" />
-  <title>Hoof Records 2.6.1</title>
-  <link rel="stylesheet" href="./brand-fonts.css?v=2.6.1">
-  <link rel="stylesheet" href="./styles.css?v=2.6.1">
+  <title>Hoof Records 2.6.2</title>
+  <link rel="stylesheet" href="./brand-fonts.css?v=2.6.2">
+  <link rel="stylesheet" href="./styles.css?v=2.6.2">
 
   <meta name="description" content="Offline hoof-trimming and lameness session records for phones and tablets.">
   <meta name="application-name" content="Hoof Records">
@@ -15,9 +15,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hoof Records">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.6.1">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.6.1">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.6.1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.6.2">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.6.2">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.6.2">
 </head>
 <body>
   <div id="portraitOnlyOverlay" class="portrait-only-overlay" aria-live="polite">
@@ -33,7 +33,7 @@
         <div class="brand-mark">HR</div>
         <div>
           <h1>Hoof Records</h1>
-          <p id="headerSubtitle">Private lameness recording · 2.6.1</p>
+          <p id="headerSubtitle">Private lameness recording · 2.6.2</p>
         </div>
       </div>
 
@@ -66,9 +66,9 @@
             <button id="followupStartBtn" class="secondary-button start-history-button start-action-button" type="button">Follow-up Manager</button>
             <p id="fuStartHint" class="fu-meta" aria-live="polite"></p>
             <p class="privacy-note">Records stay on this device until you export or clear them.</p>
-            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-261-NZ-71EBA650</span></p>
+            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-262-NZ-9E4286DC</span></p>
             <div class="app-update-panel" aria-label="App updates">
-              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.6.1</span></p>
+              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.6.2</span></p>
               <p id="appUpdateStatus" role="status" aria-live="polite">Update check will start shortly…</p>
               <button id="checkAppUpdateBtn" class="secondary-button" type="button">Check for updates</button>
               <button id="applyAppUpdateBtn" class="primary-xl hidden" type="button">Update now</button>
@@ -122,7 +122,7 @@
             <div id="hoofTabsSection" class="section-block">
               <div class="section-heading">
                 <h2>Hoof selection</h2>
-                <span>Select each hoof and treat separately</span>
+                <span>Select a foot, then mark the affected areas</span>
               </div>
               <div class="foot-grid hoof-tabs" data-group="foot" data-multiple="true">
                 <button type="button" data-value="LF"><strong>LF</strong><span>Left front</span></button>
@@ -132,19 +132,23 @@
               </div>
             </div>
 
-            <div class="hoof-plan-card">
-                <div class="section-heading">
-                  <h3 id="activeHoofHeading">Choose a hoof</h3>
+            <div id="hoofMap" hidden><h3 id="mapFoot"></h3><div class="switch"><button type="button" id="diagram">Diagram</button><button type="button" id="buttons">Buttons</button></div><p id="mapStatus" role="status"></p><div id="visual">
+<div class="labels" id="labels"></div><svg id="map" viewBox="0 0 368 330" aria-label="Sole view, heels at top and toes at bottom"></svg>
+<div class="grid" id="bruise"></div><p>Bruise fills unmarked sole areas.</p>
+<div class="grid"><button type="button" class="side" id="crack"><svg viewBox="0 0 120 58"><path d="M6 53L45 5Q71 17 112 21Q115 42 90 53Z" stroke="#404650" fill="#efe3ca" stroke-width="3"/><path d="M49 52L64 33L57 31L73 15" fill="none" stroke="#ac642d" stroke-width="6"/></svg>Hoof wall crack<span>Inside view</span></button>
+<button type="button" class="side" id="band"><svg viewBox="0 0 120 58"><path d="M6 53L52 2M6 53H88Q112 48 107 28Q104 12 115 4" stroke="#404650" fill="none" stroke-width="3"/><path d="M41 15L105 34" stroke="#b36328" stroke-dasharray="1 8" stroke-linecap="round" stroke-width="6"/></svg>White line breakout<span>Above coronary band</span></button></div></div>
+<div id="manual" hidden><p>Choose an optional claw first, then tap each lesion.</p><div class="grid claws" id="claws"></div><div class="grid" id="list"></div></div>
+<label><input id="stone" type="checkbox">Stone lodged between claws</label><div id="areas"></div><button type="button" id="sound">No lesion found</button>
+<select id="change" aria-label="Change selected lesion"></select><details id="lesionExtras" class="hidden">
+                <summary>Claw &amp; lesion details <span id="extrasCount"></span></summary>
+                <div class="extras-body">
+                  <h3 id="clawLabel">Claw</h3>
+                  <div id="clawChoices" role="group" aria-labelledby="clawLabel"></div>
+                  <h3 id="descriptorLabel">Description · Select any</h3>
+                  <div id="descriptorChoices" role="group" aria-labelledby="descriptorLabel"></div>
                 </div>
-                <p class="hoof-plan-note">The lesion diagnosis and treatment buttons apply only to the selected hoof. Tap a different hoof to enter a different or additional lesion or treatment.</p>
-                <div class="hoof-plan-actions">
-                  <button id="clearActiveHoofBtn" type="button" class="secondary-button">Clear active hoof</button>
-                  <button id="clearHoofAssignmentsBtn" type="button" class="secondary-button">Clear all hooves</button>
-                </div>
-                <div id="hoofAssignmentsPreview" class="hoof-assignments-preview empty">No hoof details added yet.</div>
-              </div>
-           
-            <div class="section-block">
+              </details><details><summary>Map key &amp; orientation</summary><div id="key"></div>
+<p>Heels up, toes down. Check the suggested lesion and claw before saving.</p><button type="button" id="flip">Swap claw positions</button></details></div><div class="section-block">
               <div class="section-heading">
                 <h2>Lameness Severity</h2>
                 <span>Required</span>
@@ -161,42 +165,15 @@
               <p class="auto-treatment-note">3 - Moderate - W/L blow out, I/D track, Sole Ulcer</p>
               <p class="auto-treatment-note">4 - Complex - I/D growth, Local block required</p>
               <p class="auto-treatment-note">5 - Veterinary intervention</p>
-              <p class="auto-treatment-note"><strong>Severity 3–5 will automatically select Block and NSAID. Either can be deselected or other treatments added if required.</strong></p>
+              <p class="auto-treatment-note"><strong>Severity 3–5 adds Block and NSAID to the active affected hoof and new affected hooves. Either can be deselected or other treatments added if required.</strong></p>
             </div>
 
             <div class="section-block">
               <div class="section-heading">
-                <h2>Lesion</h2>
-                <span>Choose one</span>
-              </div>
-              <div class="choice-grid" data-group="lesion">
-                <button type="button" data-value="White line">White line</button>
-                <button type="button" data-value="Footrot">Footrot</button>
-                <button type="button" data-value="Sole ulcer">Sole ulcer</button>
-                <button type="button" data-value="Toe ulcer">Toe ulcer</button>
-                <button type="button" data-value="Bruising">Bruising</button>
-                <button type="button" data-value="Interdigital hyperplasia">Interdigital hyperplasia</button>
-                <button type="button" data-value="Overgrown">Overgrown</button>
-                <button type="button" data-value="Laminitis">Laminitis</button>
-                <button type="button" data-value="Other">Other</button>
-              </div>
-              <details id="lesionExtras" class="hidden">
-                <summary>Claw &amp; lesion details <span id="extrasCount"></span></summary>
-                <div class="extras-body">
-                  <h3 id="clawLabel">Claw</h3>
-                  <div id="clawChoices" role="group" aria-labelledby="clawLabel"></div>
-                  <h3 id="descriptorLabel">Description · Select any</h3>
-                  <div id="descriptorChoices" role="group" aria-labelledby="descriptorLabel"></div>
-                </div>
-              </details>
-            </div>
-
-            <div class="section-block">
-              <div class="section-heading">
-                <h2>Treatment</h2>
+                <h2 id="treatmentHeading">Treatment</h2>
                 <span>Select any</span>
               </div>
-              <div class="choice-grid treatment-grid" data-group="treatment" data-multiple="true">
+              <p id="treatmentHint">Select a finding or No lesion found first.</p><div class="choice-grid treatment-grid" data-group="treatment" data-multiple="true">
                 <button type="button" data-value="No">Normal</button>
                 <button type="button" data-value="Trim">Trim</button>
                 <button type="button" data-value="Block">Block</button>
@@ -314,6 +291,17 @@
               </p>
             </div>
 
+            <div class="hoof-plan-card">
+                <div class="section-heading">
+                  <h3 id="activeHoofHeading">Choose a hoof</h3>
+                </div>
+                <div class="hoof-plan-actions">
+                  <button id="clearActiveHoofBtn" type="button" class="secondary-button">Clear active hoof</button>
+                  <button id="clearHoofAssignmentsBtn" type="button" class="secondary-button">Clear all hooves</button>
+                </div>
+                <div id="hoofAssignmentsPreview" class="hoof-assignments-preview empty">No hoof details added yet.</div>
+              </div>
+           
             <div class="section-block">
               <div class="section-heading">
                 <h2>Outcome</h2>
@@ -587,12 +575,12 @@
     <h2 id="deleteSessionProgressTitle">Deleting session</h2>
     <p>Removing associated photos from this device…</p>
   </dialog>
-  <script src="./config.js?v=2.6.1" defer></script>
-  <script src="./report-config.js?v=2.6.1" defer></script>
-  <script src="./report-data.js?v=2.6.1" defer></script>
-  <script src="./report.js?v=2.6.1" defer></script>
-  <script src="./report-pdf.js?v=2.6.1" defer></script>
-  <script src="./followup.js?v=2.6.1" defer></script>
-  <script src="./app.js?v=2.6.1" defer></script>
+  <script src="./config.js?v=2.6.2" defer></script>
+  <script src="./report-config.js?v=2.6.2" defer></script>
+  <script src="./report-data.js?v=2.6.2" defer></script>
+  <script src="./report.js?v=2.6.2" defer></script>
+  <script src="./report-pdf.js?v=2.6.2" defer></script>
+  <script src="./followup.js?v=2.6.2" defer></script>
+  <script src="./app.js?v=2.6.2" defer></script>
 </body>
 </html>

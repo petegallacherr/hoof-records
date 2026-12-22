@@ -1,4 +1,4 @@
-const RELEASE = "2.6.1";
+const RELEASE = "2.6.2";
 importScripts(`./report-config.js?v=${RELEASE}`);
 const reportSettings = globalThis.HOOF_RECORDS_REPORT_CONFIG;
 if (reportSettings.release !== RELEASE || !reportSettings.profiles[reportSettings.activeProfile]) throw new Error("Report profile release mismatch");

@@ -21,7 +21,7 @@ function buildFarmerReportData(records) {
   const averageSeverity = (records.reduce((sum, record) => sum + Number(record.severity || 0), 0) / records.length).toFixed(1);
   const highSeverity = records.filter(record => Number(record.severity) >= 4).length;
   const treatmentCounts = countValues(records.flatMap(record => (record.treatment || []).filter(t=>t!=="No" || record.treatment.length===1).map(t=>treatmentLabel([t]))));
-  const lesionCounts = countValues(records.flatMap(record => hoofDetailArray(record).map(detail => detail.lesion)));
+  const lesionCounts = countValues(records.flatMap(record => hoofDetailArray(record).flatMap(findingNames)));
   const footCounts = countValues(records.flatMap(record => footArray(record).map(hoofName)));
   const outcomeCounts = countValues(records.flatMap(outcomeArray));
   const revisitRecords = records.filter(record => outcomeArray(record).some(outcome =>
@@ -61,7 +61,7 @@ function farmerHoofRows(r) {
   const details=hoofDetailArray(r);
   // Older animal-level records cannot reliably associate a treatment with a particular foot.
   if (!r.hoofDetails || !details.length) return [[footArray(r).map(hoofName).join(", ") || "—",r.lesion || "—",treatmentLabel(r.treatment) || "—"]];
-  return details.map(d=>[
+  return details.map(d=>Array.isArray(d.items)?[hoofName(d.foot),findingLines(d).join("\n"),treatmentLabel(d.treatment)||"—"]:[
     [hoofName(d.foot),d.claw].filter(Boolean).join("\n"),
     [d.lesion || "—",(d.descriptors || []).join(", ")].filter(Boolean).join("\n"),
     treatmentLabel(d.treatment) || "—"

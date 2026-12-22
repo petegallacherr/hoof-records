@@ -886,6 +886,7 @@ document.querySelectorAll("[data-group]").forEach(group => {
         setMultiChoice(name, next);
         if (name === "treatment") updateMedicinePanels();
       } else {
+        const previous=state[name];
         setSingleChoice(name, value);
 
         if (name === "severity") {
@@ -893,15 +894,16 @@ document.querySelectorAll("[data-group]").forEach(group => {
             ? ["Block", "NSAID"]
             : [];
 
-          if (state.activeFoot && state.defaultTreatments.length) {
-            const detail = state.hoofDetails[state.activeFoot] || { lesion: "", treatment: [] };
-            detail.treatment = uniqueValues([...detail.treatment.filter(t=>t!=="No"), ...state.defaultTreatments]);
-            state.hoofDetails[state.activeFoot] = detail;
-            setMultiChoice("treatment", detail.treatment);
-            renderHoofAssignments();
-            updateMedicinePanels();
-            showToast("Block and NSAID added to the active hoof");
+          if (!state.defaultTreatments.length) {
+            Object.values(state.hoofDetails).forEach(d=>dropAuto(d,["Block","NSAID"]));
           }
+          const d=state.hoofDetails[state.activeFoot];
+          if(d && Number(value)>=3 && Number(previous)<3){
+            applyScore(d);
+            if(d.auto?.includes("Block"))showToast("Review Block and NSAID on "+hoofName(state.activeFoot));
+          }
+          setMultiChoice("treatment",d?.treatment||[]);
+          renderHoofAssignments();updateMedicinePanels();
         }
       }
     });
@@ -989,26 +991,168 @@ const descriptorsByLesion = {
   "Sole ulcer": ["Typical site","Underrun sole","Exposed corium","Granulation tissue","Chronic / recurring"],
   "Toe ulcer": ["Underrun toe","Toe necrosis","Exposed corium","Chronic / recurring"]
 };
-function changeLesion(d, lesion) {
-  if (d.lesion === lesion) return;
-  d.lesion = lesion;
-  d.descriptors = [];
-  d.claw = ["Footrot","Interdigital hyperplasia"].includes(lesion) ? "Interdigital" : "";
+function findingNames(d){
+ if(!Array.isArray(d.items))return d.lesion?[d.lesion]:[];
+ return uniqueValues([...d.items.map(r=>r.lesion),...(d.stone?["Stone between claws"]:[])]);
+}
+function findingLines(d){
+ const groups=new Map();
+ for(const r of d.items||[]){
+   const key=[r.claw,r.lesion,...(r.descriptors||[])].filter(Boolean).join(" · ");
+   if(!groups.has(key))groups.set(key,[]);
+   if(r.area)groups.get(key).push(r.area);
+ }
+ const lines=Array.from(groups,([label,areas])=>label+(areas.length?" ("+areas.join(", ")+")":""));
+ if(d.stone)lines.push("Stone between claws");
+ return lines.length?lines:[[d.claw,d.lesion||"No lesion",...(d.descriptors||[])].filter(Boolean).join(", ")];
 }
 function extraFields(d) {
-  return {claw:d?.claw || "", descriptors:Array.isArray(d?.descriptors) ? [...d.descriptors] : []};
+ if(!Array.isArray(d?.items))return {claw:d?.claw||"",descriptors:d?.descriptors||[]};
+ return {items:d.items.map(r=>({...r,descriptors:[...(r.descriptors||[])]})),stone:!!d.stone,sound:!!d.sound,
+ claw:uniqueValues(d.items.map(r=>r.claw)).join(" + "),descriptors:uniqueValues(d.items.flatMap(r=>r.descriptors||[]))};
 }
+function addAuto(d,t){
+ if(d.treatment.includes(t))return false;
+ d.treatment=d.treatment.filter(x=>x!=="No");d.treatment.push(t);
+ (d.auto??=[]).push(t);return true;
+}
+function dropAuto(d,types){
+ // Keep an entered drug on the form for explicit review if its trigger changes.
+ const removed=(d.auto||[]).filter(t=>{
+   if(!types.includes(t))return false;
+   const prefix=({NSAID:"nsaid",Antibiotic:"antibiotic"})[t];
+   if(prefix&&(chosenDrug(prefix)||byId(prefix+"DoseMl").value)){
+     showToast("Review "+t+" before saving. Medicine details have been entered.",true);
+     return false;
+   }
+   return true;
+ });
+ d.treatment=d.treatment.filter(t=>!removed.includes(t));
+ d.auto=(d.auto||[]).filter(t=>!removed.includes(t));
+}
+function applyScore(d){
+ if(!d.lesion||d.sound)return;
+ for(const t of state.defaultTreatments)addAuto(d,t);
+}
+const hoofMapUI=(()=>{
+const $=id=>document.getElementById(id), feet=['Front left','Front right','Rear left','Rear right'],M='Medial',L='Lateral',I='Interdigital',W='White line',U='Sole ulcer',A='Sole abscess',B='Bruising',D='Digital dermatitis',F='Footrot',C='Hoof wall crack',X='White line breakout',H='Interdigital hyperplasia';
+const lesions=[W,U,A,B,'Toe ulcer',D,F,H,C,X,'Overgrown','Laminitis','Other'];
+const key=[[W,'#9dd5cd','1'],[U,'#b7c9ef','2'],[A,'#e6d19c','3'],[B,'linear-gradient(135deg,#b7c9ef 50%,#e6d19c 50%)','B'],[D,'#eeaea2','DD'],[F,'#d8bee9','FR']];
+const zones=[['Heel end',0,'M21 81C34 20 89 1 130 24Q158 39 155 99Q99 62 51 93Z',91,52],
+['Outer quarter',0,'M21 81L51 93Q74 132 52 162L35 183Q1 134 21 81Z',34,128],
+['Outer edge',0,'M35 183L52 162Q80 209 120 250L99 271Q56 225 35 183Z',74,219],
+['Toe edge',0,'M99 271L120 250Q156 290 150 232L146 207L170 202L179 294Q181 328 149 311Q126 299 99 271Z',148,292],
+['Central sole',1,'M51 93Q99 62 155 99L162 151Q132 200 111 199Q87 198 52 162Q74 132 51 93Z',110,133],
+['Forward sole',2,'M52 162Q87 198 111 199Q132 200 162 151L170 202L146 207L150 232Q156 290 120 250Q80 209 52 162Z',128,220]];
+let manual=false,swap=false;
+function active(){
+ const d=ensureActiveHoofDetail();
+ if(!d.items)d.items=[];
+ return d;
+}
+function commit(){
+ const d=active();
+ if(d.items.length||d.stone)d.sound=false;
+ const had=d.lesion;
+ const names=findingNames(d);
+ d.lesion=names.join(" + ");
+ if(d.sound)d.lesion="No lesion found";
+ if(d.stone&&!d.items.length)d.lesion="Stone between claws";
+ if(!d.sound && d.lesion && (!had||had==="No lesion found"))applyScore(d);
+ if(d.lesion && !d.sound && had==="No lesion found")d.treatment=d.treatment.filter(t=>t!=="No");
+ if(!d.lesion||d.sound)dropAuto(d,["Block","NSAID"]);
+ if(names.includes(F)&&!d.wasFootrot){
+   if(addAuto(d,"Antibiotic"))showToast("Antibiotic added for Footrot");
+ }else if(!names.includes(F))dropAuto(d,["Antibiotic"]);
+ d.wasFootrot=names.includes(F);
+ setMultiChoice("treatment",d.treatment);
+ renderHoofAssignments();updateMedicinePanels();
+}
+function pick(id,lesion,claw,area){
+ const items=active().items, i=items.findIndex(r=>r.id===id);
+ if(i>=0)items.splice(i,1);else items.push({id,lesion,claw,area});
+ commit()
+}
+function bruise(c){
+ const s=active(), ids=[c+4,c+5];
+ const free=ids.filter(id=>!s.items.some(r=>r.id===id));
+ if(free.length)free.forEach(id=>s.items.push({id,claw:c,area:zones[Number(id.slice(-1))][0],lesion:B}));
+ else s.items=s.items.filter(r=>!ids.includes(r.id)||r.lesion!==B);
+ commit()
+}
+function btn(text,fn,on){let b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;b.setAttribute('aria-pressed',!!on);return b}
+function paint(b,on){b.setAttribute('aria-pressed',!!on)}
+function render(){
+ const foot=["LF","RF","LR","RR"].indexOf(state.activeFoot);
+ $("hoofMap").hidden=foot<0;if(foot<0)return;
+ $("mapFoot").textContent=hoofName(state.activeFoot)+" · "+(manual?"Manual entry":"Sole view");
+ const s=active(),items=s.items,last=items.at(-1),sides=(foot%2===0)!==swap?[L,M]:[M,L];
+ paint($("sound"),!!s.sound);
+ $("sound").hidden=!!(items.length||s.stone);
+ $("change").hidden=!last;
+ $("mapStatus").textContent=last?[last.claw,last.lesion,last.area].filter(Boolean).join(" · "):s.stone?"Stone between claws":s.sound?"No lesion found":"Tap affected areas. Tap again to clear.";
+ $('change').disabled=!last;
+ $('change').replaceChildren(new Option(last?'Change selected lesion…':'Tap the map or use Buttons',''),...lesions.map(n=>new Option(n,n)));
+ $('areas').replaceChildren(...items.map(r=>{
+  const row=document.createElement('div');
+  const edit=btn([r.claw,r.area,r.lesion].filter(Boolean).join(' · '),()=>{
+    items.splice(items.indexOf(r),1);items.push(r);commit();$('change').focus()
+  },last===r);
+  const remove=btn('×',()=>pick(r.id),false);remove.setAttribute('aria-label','Remove '+edit.textContent);
+  row.append(edit,remove);return row
+ }));
+ $('stone').checked=!!s.stone;
+ $('visual').hidden=manual;$('manual').hidden=!manual;paint($('buttons'),manual);paint($('diagram'),!manual);
+ $('labels').innerHTML=sides.map(c=>'<span>'+c+(c===M?' · inside':' · outside')+'</span>').join('');
+ let svg='',actions=[];
+ function draw(id,d,x,y,k,c,area,mirror=false){
+ const [name,color,num]=key[k],selected=items.find(r=>r.id===id),on=!!selected;
+ actions.push(()=>pick(id,name,c,area));
+ svg+='<path role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+[c,area,name].filter(Boolean).join(', ')+'" class="zone '+(selected?.lesion===B?'bruised':'')+'" fill="'+color+'" transform="'+(mirror?'translate(368 0) scale(-1 1)':'translate(0 0)')+'" d="'+d+'"/><text class="mark '+(on?'picked':'')+'" x="'+(mirror?368-x:x)+'" y="'+(y+4)+'">'+(on?(selected.lesion===B?'B':'✓'):num)+'</text>'
+ }
+ sides.forEach((c,i)=>zones.forEach(([a,k,d,x,y],j)=>draw(c+j,d,x,y,k,c,a,!!i)));
+ draw('dd','M184 6L206 44H162Z',184,31,4,'','Between heels');
+ draw('fr','M184 58a21 21 0 1 0 .01 0Z',184,79,5,I,'Between claws');
+ $('map').innerHTML=svg;
+ $('map').querySelectorAll('path').forEach((p,i)=>{p.onclick=actions[i];p.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();actions[i]()}}});
+ $('bruise').replaceChildren(...sides.map(c=>{
+  const sole=items.filter(r=>r.id===c+4||r.id===c+5),n=sole.filter(r=>r.lesion===B).length;
+  const button=btn(c+' bruise',()=>bruise(c),n>0);
+  button.disabled=sole.length===2&&!n;return button
+ }));
+ for(const id of ['crack','band'])paint($(id),items.some(r=>r.id===id));
+ $('claws').replaceChildren(...[M,L,'Both',I].map(c=>btn(c,()=>{s.manualClaw=s.manualClaw===c?'':c;render()},c===s.manualClaw)));
+ $('list').replaceChildren(...lesions.map(n=>{
+  const c=s.manualClaw||([F,H].includes(n)?I:'');
+  const id='manual-'+c+'-'+n;
+  return btn(n,()=>pick(id,n,c,''),items.some(r=>r.id===id))
+ }));
+}
+$('key').innerHTML=key.map(([n,col,num])=>'<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><i style="background:'+col+'">'+num+'</i>'+n+'</div>').join('');
+$('stone').onchange=e=>{active().stone=e.target.checked;commit()};
+$('change').onchange=e=>{const items=active().items,r=items.at(-1),n=e.target.value;
+ if(r&&n){if(r.lesion!==n)r.descriptors=[];r.lesion=n;if(r.id.startsWith('manual-')){
+ r.id='manual-'+r.claw+'-'+n;active().items=items.filter(a=>a===r||a.id!==r.id)
+ }}commit()};
+$('flip').onclick=()=>{swap=!swap;render()};
+$("sound").onclick=()=>{const d=active();d.sound=!d.sound;commit()};
+$('buttons').onclick=()=>{manual=true;render()};$('diagram').onclick=()=>{manual=false;render()};
+$('crack').onclick=()=>pick('crack',C,'','Inside view');$('band').onclick=()=>pick('band',X,'','Above coronary band');
+return {render,commit};
+})();
 function renderExtras() {
-  const panel=byId("lesionExtras"), d=state.hoofDetails[state.activeFoot];
+  const panel=byId("lesionExtras"), d=state.hoofDetails[state.activeFoot]?.items?.at(-1);
   if (!d?.lesion || panel.dataset.foot !== state.activeFoot) panel.open=false;
   panel.dataset.foot=state.activeFoot;
   panel.classList.toggle("hidden", !d?.lesion);
   if (!d?.lesion) return;
   const options=descriptorsByLesion[d.lesion] || [];
   const claws=["White line","Sole ulcer","Toe ulcer","Bruising"].includes(d.lesion) ? clawNames.slice(0,3) : clawNames;
+  byId("clawChoices").hidden=byId("clawLabel").hidden=/^(Medial|Lateral)\d$/.test(d.id);
+  panel.classList.toggle("hidden",byId("clawChoices").hidden&&!options.length);
   const selected=d.descriptors || [];
   byId("extrasCount").textContent=[d.claw, selected.length ? "+"+selected.length : ""].filter(Boolean).join(" ") || "Optional";
-  byId("clawLabel").textContent=hoofName(state.activeFoot)+" · Tap again to deselect";
+  byId("clawLabel").textContent=hoofName(state.activeFoot)+" · "+d.lesion+" · Tap again to deselect";
   byId("descriptorLabel").classList.toggle("hidden", !options.length);
   function draw(id,values,chosen) {
     const group=byId(id);
@@ -1018,9 +1162,18 @@ function renderExtras() {
         const b=document.createElement("button");
         b.type="button"; b.textContent=value;
         b.onclick=()=>{
-          const current=state.hoofDetails[state.activeFoot];
+          const current=state.hoofDetails[state.activeFoot]?.items?.at(-1);
           if(!current?.lesion) return;
-          if(id==="clawChoices") current.claw=current.claw===value?"":value;
+          if(id==="clawChoices"){
+            const claw=value.startsWith("Medial")?"Medial":value.startsWith("Lateral")?"Lateral":value==="Both claws"?"Both":value;
+            current.claw=current.claw===claw?"":claw;
+            if(current.id.startsWith("manual-")){
+              current.id="manual-"+current.claw+"-"+current.lesion;
+              const d=state.hoofDetails[state.activeFoot];
+              d.items=d.items.filter(r=>r===current||r.id!==current.id);
+              d.manualClaw=current.claw;
+            }
+          }
           else {
             const items=current.descriptors || [];
             current.descriptors=items.includes(value)?items.filter(x=>x!==value):[...items,value];
@@ -1032,7 +1185,7 @@ function renderExtras() {
     }
     for (const b of group.children) b.setAttribute("aria-pressed",String(chosen.includes(b.textContent)));
   }
-  draw("clawChoices",claws,[d.claw]);
+  draw("clawChoices",claws,[({Medial:clawNames[0],Lateral:clawNames[1],Both:clawNames[2]})[d.claw]||d.claw]);
   draw("descriptorChoices",options,selected);
 }
 
@@ -1069,7 +1222,7 @@ function hoofDetailsText(record) {
   if (!details.length) return "";
   return details.map(detail => {
     const treatmentText = treatmentLabel(detail.treatment);
-    return `${detail.foot}: ${[detail.claw,detail.lesion || "No lesion",...(detail.descriptors || [])].filter(Boolean).join(", ")}${treatmentText ? " · " + treatmentText : ""}`;
+    return `${detail.foot}: ${findingLines(detail).join("; ")}${treatmentText ? " · " + treatmentText : ""}`;
   }).join("; ");
 }
 
@@ -1078,7 +1231,13 @@ function assignedTreatmentArray() {
 }
 
 function renderHoofAssignments() {
-  renderExtras();
+  hoofMapUI.render();renderExtras();
+  const active=state.hoofDetails[state.activeFoot];
+  const ready=!!active?.lesion;
+  const grid=document.querySelector('[data-group="treatment"]');
+  grid.classList.toggle("hidden",!ready&&!active?.treatment.length);
+  byId("treatmentHint").hidden=ready;
+  byId("treatmentHeading").textContent=state.activeFoot?"Treatment · "+hoofName(state.activeFoot):"Treatment";
   const preview = byId("hoofAssignmentsPreview");
   if (!preview) return;
 
@@ -1104,7 +1263,7 @@ function renderHoofAssignments() {
     <div class="hoof-assignment-item">
       <div>
         <strong>${detail.foot}</strong>
-        <div>${escapeHtml([detail.claw,detail.lesion || "No lesion selected",...(detail.descriptors||[])].filter(Boolean).join(", "))}</div>
+        <div>${escapeHtml(findingLines(detail).join("; "))}</div>
         <div class="hoof-assignment-meta">${escapeHtml(treatmentLabel(detail.treatment) || "No treatment selected")}</div>
       </div>
       <button type="button" class="hoof-remove-btn" data-remove-hoof="${detail.foot}" aria-label="Remove ${detail.foot}">×</button>
@@ -1118,7 +1277,7 @@ function ensureActiveHoofDetail() {
   if (!state.hoofDetails[state.activeFoot]) {
     state.hoofDetails[state.activeFoot] = {
       lesion: "",
-      treatment: [...state.defaultTreatments]
+      items: [], treatment: []
     };
   }
 
@@ -1310,6 +1469,7 @@ async function saveCow() {
     .filter(detail => detail.lesion || (detail.treatment || []).length);
   const allTreatments = uniqueValues(hoofDetails.flatMap(detail => detail.treatment || []));
 
+  if(hoofDetails.some(d=>!d.lesion)){showToast("Choose a finding or clear the incomplete hoof before saving.",true);return;}
   if (!cow || !state.severity || !hoofDetails.length) {
     showToast("Animal ID, score and at least one completed hoof tab are required.", true);
     return;
@@ -1361,7 +1521,7 @@ async function saveCow() {
     severity: state.severity,
     foot: hoofDetails.map(detail => detail.foot),
     hoofDetails,
-    lesion: uniqueValues(hoofDetails.map(detail => detail.lesion)).join(" + "),
+    lesion: uniqueValues(hoofDetails.flatMap(d=>d.sound?[d.lesion]:findingNames(d))).join(" + "),
     treatment: allTreatments,
     nsaidDoseMl: allTreatments.includes("NSAID") ? byId("nsaidDoseMl").value : "",
     nsaidDrug: allTreatments.includes("NSAID") ? chosenDrug("nsaid") : "",
@@ -1441,15 +1601,16 @@ function repeatLastTreatment() {
   state.foot = [];
   state.hoofDetails = {};
   hoofDetailArray(last).forEach(detail => {
+    const names=findingNames(detail).filter(n=>n!=="Stone between claws");
     state.hoofDetails[detail.foot] = {
-      lesion: detail.lesion || "",
-      treatment: [...(detail.treatment || [])]
+      lesion: detail.sound?"No lesion found":names.join(" + "), sound:!!detail.sound,
+      items:findingNames(detail).filter(n=>n!=="No lesion found"&&n!=="Stone between claws").map(n=>({id:"manual--"+n,lesion:n,claw:"",area:""})),
+      wasFootrot:findingNames(detail).includes("Footrot"),treatment:[...(detail.treatment||[])]
     };
   });
 
-  setMultiChoice("foot", []);
-  setSingleChoice("lesion", "");
-  setMultiChoice("treatment", []);
+  const first=Object.keys(state.hoofDetails)[0];
+  if(first){applyScore(state.hoofDetails[first]);selectHoofTab(first);}else{setMultiChoice("foot",[]);setMultiChoice("treatment",[])}
   window.HoofFollowup.resetForm();
   setMultiChoice("outcome", Array.isArray(last.outcome) ? last.outcome : (last.outcome ? [last.outcome] : []));
   renderHoofAssignments();
@@ -1593,7 +1754,7 @@ function renderSummary() {
   byId("metricAverage").textContent = records.length
     ? (records.reduce((sum, r) => sum + Number(r.severity), 0) / records.length).toFixed(1)
     : "–";
-  byId("metricLesion").textContent = mostCommon(records.flatMap(r => hoofDetailArray(r).map(detail => detail.lesion)));
+  byId("metricLesion").textContent = mostCommon(records.flatMap(r => hoofDetailArray(r).flatMap(findingNames)));
   byId("metricFoot").textContent = mostCommon(records.flatMap(r => footArray(r)));
 
   const body = byId("summaryTableBody");
@@ -2032,37 +2193,6 @@ document.querySelectorAll('[data-group="foot"] button').forEach(button => {
   button.addEventListener("click", () => selectHoofTab(button.dataset.value));
 });
 
-document.querySelectorAll('[data-group="lesion"] button').forEach(button => {
-  button.addEventListener("click", () => {
-    if (!state.activeFoot) {
-      showToast("Choose a hoof tab first.", true);
-      return;
-    }
-
-    const detail = ensureActiveHoofDetail();
-    changeLesion(detail, button.dataset.value);
-
-    // Footrot workflow: automatically add Antibiotic to this hoof.
-    // It remains manually deselectable if required.
-    const antibioticAdded =
-      detail.lesion === "Footrot" &&
-      !detail.treatment.includes("Antibiotic");
-
-    if (antibioticAdded) {
-      detail.treatment = [...detail.treatment.filter(t=>t!=="No"), "Antibiotic"];
-    }
-
-    setSingleChoice("lesion", detail.lesion);
-    setMultiChoice("treatment", detail.treatment);
-    renderHoofAssignments();
-    updateMedicinePanels();
-
-    if (antibioticAdded) {
-      showToast("Antibiotic added for Footrot");
-    }
-  });
-});
-
 document.querySelectorAll('[data-group="treatment"] button').forEach(button => {
   button.addEventListener("click", () => {
     if (!state.activeFoot) {
@@ -2072,6 +2202,8 @@ document.querySelectorAll('[data-group="treatment"] button').forEach(button => {
 
     const detail = ensureActiveHoofDetail();
     const value = button.dataset.value;
+    if(!detail.lesion&&!detail.treatment.includes(value))return;
+    detail.auto=(detail.auto||[]).filter(t=>value!=="No"&&t!==value);
     detail.treatment = detail.treatment.includes(value)
       ? detail.treatment.filter(item => item !== value)
       : value === "No" ? ["No"] : [...detail.treatment.filter(t=>t!=="No"), value];

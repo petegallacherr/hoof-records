@@ -289,14 +289,29 @@ async function buildFarmerReportPdfBlob(session, records) {
       addPdfCellText(title+(continued?" (continued)":""),left+12,y-16,9,true,true);
       y-=24;
     }
-    banner(false);
-    fillRect(left,y-20,511,20,.949,.929,.878);
-    ["HOOF","LESION","TREATMENT"].forEach((label,i)=>addPdfCellText(label,xs[i],y-13,8,true));
-    y-=20;
-    for (const {columns,height} of rows) {
-      strokeRect(left,y-height,511,height);
-      columns.forEach((lines,i)=>lines.forEach((line,j)=>addPdfCellText(line,xs[i],y-13-j*11,8.5,i===0 && !j)));
-      y-=height;
+    function tableHeader(continued){
+      banner(continued);
+      fillRect(left,y-20,511,20,.949,.929,.878);
+      ["HOOF","LESION","TREATMENT"].forEach((label,i)=>addPdfCellText(label,xs[i],y-13,8,true));
+      y-=20;
+    }
+    tableHeader(false);
+    for (const row of rows) {
+      if(y-bottom<Math.min(698,row.height)){newPage();tableHeader(true)}
+      let offset=0;
+      const totalLines=Math.max(...row.columns.map(c=>c.length));
+      while(offset<totalLines){
+        const count=Math.min(totalLines-offset,Math.floor((y-bottom-9)/11));
+        if(count<=0){newPage();tableHeader(true);continue}
+        const height=count*11+9;
+        strokeRect(left,y-height,511,height);
+        row.columns.forEach((lines,i)=>{
+          const chunk=offset&&i===0?[lines[0]+" (cont.)"]:lines.slice(offset,offset+count);
+          chunk.forEach((line,j)=>addPdfCellText(line,xs[i],y-13-j*11,8.5,i===0&&!j));
+        });
+        y-=height;
+        offset+=count;
+      }
     }
     while(tail.length){
       if(y-bottom<24){newPage();banner(true)}

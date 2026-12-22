@@ -1,4 +1,8 @@
-# Hoof Records 2.6.1 — IT Handover
+# Hoof Records 2.6.2 — IT Handover
+
+## 2.6.2 — Multi-area hoof map
+
+Deploy the complete package at the existing approved address. Keep storage keys unchanged. New hoofDetails entries contain an optional items array with id, area, lesion, claw and descriptors plus stone and sound flags at hoof level. Old records retain their previous structure. Back up each device before updating and avoid editing new records with an older build.
 
 ## 2.6.1 — PDF row alignment
 
