@@ -1,4 +1,8 @@
-# Hoof Records 2.6.0 — Release Testing Checklist
+# Hoof Records 2.6.1 — Release Testing Checklist
+
+## 2.6.1 — PDF row alignment
+
+Labels and counts now share the centre of each alternating row in all four PDF breakdowns. Generate a fresh PDF to see the change. Check the second and fourth rows in each box.
 
 ## 2.6.0 — Claw selection and per-hoof reports
 

@@ -207,8 +207,9 @@ async function buildFarmerReportPdfBlob(session, records) {
     addGap(3);
   }
 
+  const breakdownRowHeight = 18;
   function breakdownCardHeight(entries) {
-    return 30 + Math.max(1, entries.length) * 18 + 8;
+    return 30 + Math.max(1, entries.length) * breakdownRowHeight + 8;
   }
 
   function drawBreakdownCard(title, entries, x, width, topY, height) {
@@ -221,12 +222,15 @@ async function buildFarmerReportPdfBlob(session, records) {
     fillRect(x, topY - 25, 5, 25, 0.788, 0.620, 0.447);
     addPdfCellText(title, x + 12, topY - 16.5, 8.3, true, true);
 
-    let rowY = topY - 39;
+    const bodyTop = topY - 30;
     const rows = entries.length ? entries : [["None recorded", ""]];
 
     rows.forEach(([name, count], index) => {
+      const rowBottom = bodyTop - (index + 1) * breakdownRowHeight;
+      // PDF y coordinates increase upwards. Centre the visible glyphs above their baseline.
+      const rowY = rowBottom + breakdownRowHeight / 2 - 2.7;
       if (index % 2 === 1) {
-        fillRect(x + 1, rowY - 12, width - 2, 17, 0.949, 0.929, 0.878);
+        fillRect(x + 1, rowBottom, width - 2, breakdownRowHeight, 0.949, 0.929, 0.878);
       }
 
       addPdfCellText(name, x + 10, rowY, 7.8, false, false);
@@ -235,7 +239,6 @@ async function buildFarmerReportPdfBlob(session, records) {
         addPdfCellText(String(count), x + width - 25, rowY, 8, true, false);
       }
 
-      rowY -= 18;
     });
   }
 
