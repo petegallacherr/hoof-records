@@ -121,6 +121,13 @@ function runDataMigrations() {
 let photoDbPromise = null;
 let activePhotoModalRecordId = "";
 let activePhotoModalUrls = [];
+let activePhotoFiles = [];
+let photoModalLoadToken = 0;
+let photoProcessing = false;
+let pendingPhotoGeneration = 0;
+let sessionPhotosId = "";
+let sessionPhotosReturn = "historyScreen";
+let sessionPhotosReturnScroll = 0;
 
 function openPhotoDb() {
   if (!("indexedDB" in window)) {
@@ -140,7 +147,10 @@ function openPhotoDb() {
     };
 
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("Photo storage could not be opened."));
+    request.onerror = () => {
+      photoDbPromise = null; // allow a later retry after a temporary storage failure
+      reject(request.error || new Error("Photo storage could not be opened."));
+    };
   });
 
   return photoDbPromise;
@@ -470,7 +480,18 @@ function photoReferenceText(record) {
   return count ? `Photo reference available (${count})` : "—";
 }
 
+function setPhotoProcessing(value) {
+  photoProcessing = value;
+  byId("takePhotoBtn").disabled = value;
+  byId("choosePhotoBtn").disabled = value;
+  const status = byId("photoProcessingStatus");
+  status.classList.toggle("hidden", !value);
+  status.textContent = value ? "Preparing photo — wait before saving the animal…" : "";
+}
+
 function clearPendingPhotos() {
+  pendingPhotoGeneration++;
+  setPhotoProcessing(false);
   state.pendingPhotos.forEach(photo => {
     if (photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
   });
@@ -507,7 +528,13 @@ function renderPendingPhotos() {
     remove.setAttribute("aria-label", `Remove photo ${index + 1}`);
     remove.textContent = "×";
 
-    item.appendChild(image);
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "pending-photo-preview";
+    preview.dataset.previewPendingPhoto = photo.tempId;
+    preview.setAttribute("aria-label", `Enlarge photo ${index + 1}`);
+    preview.appendChild(image);
+    item.appendChild(preview);
     item.appendChild(remove);
     grid.appendChild(item);
   });
@@ -568,25 +595,34 @@ async function addPhotoFiles(fileList) {
     return;
   }
 
+  if (photoProcessing) { showToast("Wait for the current photos to finish processing.", true); return; }
   const selected = files.slice(0, remaining);
   if (files.length > remaining) {
     showToast(`Only ${remaining} more photo${remaining === 1 ? "" : "s"} can be added.`, true);
   }
 
-  for (const file of selected) {
-    try {
-      const blob = await resizePhotoFile(file);
-      state.pendingPhotos.push({
-        tempId: `pending-photo-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        blob,
-        previewUrl: URL.createObjectURL(blob),
-        createdAt: new Date().toISOString()
-      });
-      renderPendingPhotos();
-    } catch (error) {
-      console.error(error);
-      showToast("One photo could not be added.", true);
+  const generation = pendingPhotoGeneration;
+  setPhotoProcessing(true);
+  try {
+    for (const file of selected) {
+      try {
+        const blob = await resizePhotoFile(file);
+        if (generation !== pendingPhotoGeneration) return; // entry cleared while processing
+        state.pendingPhotos.push({
+          tempId: `pending-photo-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          blob,
+          previewUrl: URL.createObjectURL(blob),
+          createdAt: new Date().toISOString()
+        });
+        renderPendingPhotos();
+      } catch (error) {
+        if (generation !== pendingPhotoGeneration) return;
+        console.error(error);
+        showToast("One photo could not be added.", true);
+      }
     }
+  } finally {
+    if (generation === pendingPhotoGeneration) setPhotoProcessing(false);
   }
 }
 
@@ -594,6 +630,7 @@ function vetReferenceSummary(record) {
   const lines = [
     `${record.farm || "Farm"}${record.mob ? " · " + record.mob : ""}`,
     `Animal ${record.cow} · Severity ${record.severity || "-"}`,
+    `Recorded: ${record.date || "Not recorded"}${record.time ? " · " + record.time : ""}`,
     hoofDetailsText(record) || record.lesion || "Lesion not recorded",
     `Treatment: ${(record.treatment || []).join(" + ") || "-"}`,
     `Outcome: ${outcomeText(record) || "-"}`
@@ -603,52 +640,20 @@ function vetReferenceSummary(record) {
 }
 
 function closePhotoModal() {
+  photoModalLoadToken++;
   activePhotoModalUrls.forEach(url => URL.revokeObjectURL(url));
   activePhotoModalUrls = [];
+  activePhotoFiles = [];
   activePhotoModalRecordId = "";
-  byId("photoModal").classList.add("hidden");
-  byId("photoModalGrid").innerHTML = "";
+  byId("photoModalShareBtn").disabled = true;
+  byId("photoModalEmailBtn").disabled = true;
+  if (byId("photoModal").open) byId("photoModal").close();
+  byId("photoModalGrid").replaceChildren();
 }
 
-async function openPhotoModal(recordId) {
-  const record = allRecords().find(item => item.id === recordId);
-  if (!record || !photoCount(record)) {
-    showToast("No photos are stored for this animal.", true);
-    return;
-  }
-
-  closePhotoModal();
-  activePhotoModalRecordId = record.id;
-  byId("photoModalTitle").textContent = `Animal ${record.cow} photos`;
-  byId("photoModalSummary").textContent =
-    `${record.farm || "Farm"}${record.mob ? " · " + record.mob : ""} · ${photoCount(record)} photo${photoCount(record) === 1 ? "" : "s"}`;
-  byId("photoModalGrid").innerHTML = '<div class="photo-empty">Loading photos…</div>';
-  byId("photoModal").classList.remove("hidden");
-
-  const photos = await getStoredPhotos(record.photoIds);
-  if (!photos.length) {
-    byId("photoModalGrid").innerHTML =
-      '<div class="photo-empty">The photo references exist, but the image files could not be loaded.</div>';
-    return;
-  }
-
-  const grid = byId("photoModalGrid");
-  grid.innerHTML = "";
-
-  photos.forEach((photo, index) => {
-    const url = URL.createObjectURL(photo.blob);
-    activePhotoModalUrls.push(url);
-
-    const item = document.createElement("div");
-    item.className = "modal-photo-item";
-
-    const image = document.createElement("img");
-    image.src = url;
-    image.alt = `Animal ${record.cow} photo ${index + 1}`;
-
-    item.appendChild(image);
-    grid.appendChild(item);
-  });
+function showPhotoDialog() {
+  if (!byId("photoModal").open) byId("photoModal").showModal();
+  byId("photoModal").querySelector(".photo-modal-card").scrollTop = 0;
 }
 
 function safeFilePart(value) {
@@ -659,68 +664,177 @@ function safeFilePart(value) {
     .toLowerCase() || "record";
 }
 
-async function shareVetReference(recordId) {
+function vetPhotoFile(record, photo, index) {
+  const farm = safeFilePart(record.farm || "farm").slice(0, 48);
+  const cow = safeFilePart(record.cow || "cow").slice(0, 40);
+  const date = safeFilePart(record.date || "date-not-recorded");
+  const type = photo.blob.type || "image/jpeg";
+  const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : type === "image/gif" ? "gif" : "jpg";
+  return new File([photo.blob], `vet-reference-${farm}-animal-${cow}-${date}-${index + 1}.${ext}`, { type });
+}
+
+function appendPhotoPreview(blob, label, file) {
+  const item = document.createElement("figure");
+  item.className = "modal-photo-item";
+  const url = URL.createObjectURL(blob);
+  activePhotoModalUrls.push(url);
+  const image = document.createElement("img");
+  image.src = url;
+  image.alt = label;
+  image.addEventListener("error", () => {
+    item.classList.add("photo-unreadable");
+    image.alt = `${label} — image could not be displayed`;
+  });
+  const caption = document.createElement("figcaption");
+  caption.textContent = label;
+  item.append(image, caption);
+  if (file) {
+    const download = document.createElement("button");
+    download.type = "button";
+    download.className = "secondary-button photo-download";
+    download.textContent = "Download photo";
+    download.setAttribute("aria-label", `Download ${label}`);
+    download.addEventListener("click", () => downloadBlob(file, file.name));
+    item.append(download);
+  }
+  byId("photoModalGrid").append(item);
+}
+
+function openPendingPhoto(tempId) {
+  const index = state.pendingPhotos.findIndex(photo => photo.tempId === tempId);
+  if (index < 0) return;
+  closePhotoModal();
+  byId("photoModalTitle").textContent = "Photo preview";
+  byId("photoModalSummary").textContent = "Unsaved animal photo";
+  byId("photoModalDetails").textContent = "";
+  byId("photoShareStatus").textContent = "Save this animal first to keep and share its photos.";
+  byId("photoModalShareBtn").hidden = true;
+  byId("photoModalEmailBtn").hidden = true;
+  appendPhotoPreview(state.pendingPhotos[index].blob, `Photo ${index + 1}`);
+  showPhotoDialog();
+}
+
+async function openPhotoModal(recordId) {
   const record = allRecords().find(item => item.id === recordId);
   if (!record || !photoCount(record)) {
     showToast("No photos are stored for this animal.", true);
     return;
   }
 
-  const storedPhotos = await getStoredPhotos(record.photoIds);
-  if (!storedPhotos.length) {
-    showToast("The saved photos could not be loaded.", true);
+  closePhotoModal();
+  const token = photoModalLoadToken;
+  activePhotoModalRecordId = record.id;
+  byId("photoModalTitle").textContent = `Animal ${record.cow} photos`;
+  byId("photoModalSummary").textContent = [record.farm || "Farm", record.mob, record.date, record.time].filter(Boolean).join(" · ");
+  byId("photoModalDetails").textContent = vetReferenceSummary(record).split("\n").slice(1).filter(line => !line.startsWith("Recorded: ")).join("\n");
+  byId("photoShareStatus").textContent = "Loading saved photos…";
+  byId("photoModalShareBtn").hidden = false;
+  byId("photoModalEmailBtn").hidden = false;
+  byId("photoModalShareBtn").textContent = "Share with Vet";
+  showPhotoDialog();
+
+  const photos = await getStoredPhotos(record.photoIds);
+  if (token !== photoModalLoadToken || !byId("photoModal").open) return;
+  const usable = photos.filter(photo => photo.blob instanceof Blob && photo.blob.size > 0);
+  if (!usable.length) {
+    byId("photoShareStatus").textContent = "The references exist, but the photo files could not be loaded from this device. Close and retry. If still unavailable, check the original device or a backup.";
     return;
   }
 
-  const farmPart = safeFilePart(record.farm || "farm");
-  const cowPart = safeFilePart(record.cow || "cow");
-  const datePart = record.date || new Date().toISOString().slice(0, 10);
+  // Stage the files before the user taps Share; Web Share requires a fresh user gesture.
+  // Associate each filename with the original index, including when an image is missing.
+  for (const photo of usable) {
+    const index = record.photoIds.indexOf(photo.id);
+    const file = vetPhotoFile(record, photo, index >= 0 ? index : activePhotoFiles.length);
+    activePhotoFiles.push(file);
+    appendPhotoPreview(photo.blob, `Photo ${index >= 0 ? index + 1 : activePhotoFiles.length}`, file);
+  }
+  byId("photoModalShareBtn").disabled = false;
+  byId("photoModalEmailBtn").disabled = false;
+  byId("photoShareStatus").textContent = (usable.length < photoCount(record)
+    ? `Only ${usable.length} of ${photoCount(record)} saved photos are available. `
+    : "") + "Share with Vet opens your device share menu. You can also download the photos individually and attach them to a vet email draft.";
+}
 
-  const files = storedPhotos.map((photo, index) =>
-    new File(
-      [photo.blob],
-      `vet-reference-${farmPart}-cow-${cowPart}-${datePart}-${index + 1}.jpg`,
-      { type: photo.blob?.type || "image/jpeg" }
-    )
-  );
-
-  const summary = vetReferenceSummary(record);
+async function shareVetReference() {
+  const record = allRecords().find(item => item.id === activePhotoModalRecordId);
+  const files = activePhotoFiles.slice();
+  if (!record || !files.length) return;
+  const status = byId("photoShareStatus");
+  const token = photoModalLoadToken;
   const shareData = {
     title: `Vet reference - Animal ${record.cow}`,
-    text: summary,
+    text: vetReferenceSummary(record),
     files
   };
-
-  if (
-    navigator.share &&
-    navigator.canShare &&
-    navigator.canShare({ files })
-  ) {
-    try {
+  try {
+    if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+      // No asynchronous file reading before navigator.share().
       await navigator.share(shareData);
+      if (token === photoModalLoadToken) status.textContent = "Share menu completed. Check your chosen app to confirm the photos and animal details were sent.";
       return;
-    } catch (error) {
-      if (error && error.name === "AbortError") return;
-      console.warn("Vet photo sharing failed; using fallback.", error);
     }
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    console.warn("Vet photo sharing unavailable.", error);
   }
+  if (token === photoModalLoadToken) status.textContent = "Direct photo sharing is unavailable here. Download the photos individually above, then open the vet email draft and attach them from Downloads.";
+}
 
-  files.forEach(file => downloadBlob(file, file.name));
-
+function openVetPhotoEmail() {
+  const record = allRecords().find(item => item.id === activePhotoModalRecordId);
+  if (!record || !activePhotoFiles.length) return;
   const subject = `Vet reference - ${record.farm || "Farm"} - Animal ${record.cow}`;
-  const body = [
-    "Hi,",
-    "",
-    "Please see the attached reference photos and animal details:",
-    "",
-    summary,
-    "",
-    "The photos have downloaded to this device because direct file sharing is not available in this browser. Please attach them before sending.",
-    "",
-    "Regards"
-  ].join("\n");
+  const body = ["Hi,", "", "Please see the animal details below:", "", vetReferenceSummary(record), "",
+    "Please attach the downloaded reference photo(s) before sending.", "", "Regards"].join("\n");
+  byId("photoShareStatus").textContent = "Select your vet in the email app and attach the downloaded photos before sending.";
+  openOutlookEmail(subject, body);
+}
 
-  window.setTimeout(() => openOutlookEmail(subject, body), 350);
+function renderSessionPhotos() {
+  const session = allSessions().find(item => item.id === sessionPhotosId);
+  const records = recordsForSession(sessionPhotosId).filter(record => photoCount(record));
+  const query = byId("sessionPhotosSearch").value.trim().toLowerCase();
+  const root = byId("sessionPhotoAnimals");
+  root.replaceChildren();
+  byId("sessionPhotosTitle").textContent = session?.farm || "Animal photos";
+  const date = session?.startDateTime ? new Date(session.startDateTime).toLocaleDateString() : "";
+  byId("sessionPhotosMeta").textContent = [session?.mob, date, `${records.length} animal(s) with photo references`].filter(Boolean).join(" · ");
+  const visible = records.filter(record => String(record.cow).toLowerCase().includes(query));
+  if (!visible.length) {
+    const empty = document.createElement("p");
+    empty.className = "photo-empty";
+    empty.textContent = query ? "No matching animals with photos." : "No saved photo references in this session.";
+    root.append(empty);
+    return;
+  }
+  for (const record of visible) {
+    const card = document.createElement("article");
+    card.className = "session-photo-animal";
+    const title = document.createElement("h3");
+    title.textContent = `Animal ${record.cow}`;
+    const detail = document.createElement("p");
+    detail.textContent = [record.date, record.time, record.severity ? `Score ${record.severity}` : "", hoofDetailsText(record) || record.lesion].filter(Boolean).join(" · ");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary-button";
+    button.textContent = `View ${photoCount(record)} photo${photoCount(record) === 1 ? "" : "s"} / Share with Vet`;
+    button.addEventListener("click", () => openPhotoModal(record.id));
+    card.append(title, detail, button);
+    root.append(card);
+  }
+}
+
+// Browse a saved session without setting the active-session pointer or reopening it.
+function openSessionPhotos(sessionId, returnScreen) {
+  if (!sessionId) return;
+  sessionPhotosId = sessionId;
+  sessionPhotosReturn = returnScreen;
+  sessionPhotosReturnScroll = window.scrollY;
+  byId("sessionPhotosSearch").value = "";
+  showScreen("sessionPhotosScreen");
+  renderSessionPhotos();
+  window.scrollTo(0, 0);
 }
 
 function showScreen(id) {
@@ -732,7 +846,7 @@ function showScreen(id) {
   });
 
   const inSession = !!state.activeSession;
-  byId("bottomNav").classList.toggle("hidden", !inSession || id === "recordScreen" || id === "followupScreen");
+  byId("bottomNav").classList.toggle("hidden", !inSession || id === "recordScreen" || id === "followupScreen" || id === "sessionPhotosScreen");
   byId("finishSessionBtn").classList.toggle("hidden", !inSession || id !== "recordScreen");
 
   if (id === "summaryScreen") renderSummary();
@@ -1128,6 +1242,7 @@ function showToast(message, isError = false) {
 
 async function saveCow() {
   if (!state.activeSession || state.activeSession.finished || byId("saveCowBtn").disabled) return;
+  if (photoProcessing) { showToast("Wait until the photos have finished processing.", true); return; }
 
   const rawId = byId("cowNumber").value.trim();
   const cow = byId("cowNumber").inputMode === "text" ? formatBirthId(rawId, false) : rawId;
@@ -1357,6 +1472,9 @@ async function undoLastCow() {
 
 function refreshSessionStats() {
   const records = currentSessionRecords();
+  const last = records[records.length - 1];
+  byId("lastSavedPhotosBtn").classList.toggle("hidden", !photoCount(last));
+  if (photoCount(last)) byId("lastSavedPhotosBtn").textContent = `Animal ${last.cow} photos / Share with Vet`;
   byId("sessionCount").textContent = records.length;
   byId("sideTotal").textContent = records.length;
   byId("sideHigh").textContent = records.filter(r => Number(r.severity) >= 4).length;
@@ -1366,6 +1484,7 @@ function refreshSessionStats() {
 
 function finishSession() {
   if (!state.activeSession || state.activeSession.finished) return;
+  if (photoProcessing) { showToast("Wait until the photos have finished processing.", true); return; }
   if (byId("saveCowBtn").disabled) { showToast("Wait until the animal has finished saving.", true); return; }
   const unsaved = byId("cowNumber").value.trim() || byId("notes").value.trim() || state.severity || state.activeFoot || Object.keys(state.hoofDetails).length || state.outcome.length || state.pendingPhotos.length;
   if (unsaved && !confirm("There is an unsaved animal entry. Finish the session and discard this entry? Saved animals will be retained.")) return;
@@ -1408,6 +1527,8 @@ function renderSummary() {
     `${records.length} animals recorded`
   ].filter(Boolean).join(" · ");
 
+  const photoAnimals = records.filter(record => photoCount(record)).length;
+  byId("summaryPhotosBtn").textContent = `View animal photos (${photoAnimals})`;
   byId("metricTotal").textContent = records.length;
   byId("metricAverage").textContent = records.length
     ? (records.reduce((sum, r) => sum + Number(r.severity), 0) / records.length).toFixed(1)
@@ -1753,7 +1874,14 @@ function renderHistorySessions() {
     remove.textContent = "Delete session";
     remove.disabled = deletingSession || !session.finished || !!(state.activeSession && !state.activeSession.finished);
     remove.title = remove.disabled ? "Finish the active session before deleting" : "Permanently delete this session";
-    actions.append(reopen, button, remove);
+    const photos = document.createElement("button");
+    photos.type = "button";
+    photos.className = "secondary-button session-photos-button";
+    photos.dataset.sessionPhotos = session.id;
+    const animalCount = sessionRecords.filter(record => photoCount(record)).length;
+    photos.textContent = `View animal photos (${animalCount})`;
+    photos.disabled = !animalCount;
+    actions.append(photos, reopen, button, remove);
     item.appendChild(actions);
     sessionList.appendChild(item);
   });
@@ -2063,7 +2191,11 @@ byId("choosePhotoInput").addEventListener("change", async event => {
 
 byId("pendingPhotoGrid").addEventListener("click", event => {
   const button = event.target.closest("[data-remove-pending-photo]");
-  if (!button) return;
+  if (!button) {
+    const preview = event.target.closest("[data-preview-pending-photo]");
+    if (preview) openPendingPhoto(preview.dataset.previewPendingPhoto);
+    return;
+  }
 
   const index = state.pendingPhotos.findIndex(
     photo => photo.tempId === button.dataset.removePendingPhoto
@@ -2084,7 +2216,7 @@ byId("historyTableBody").addEventListener("click", event => {
 
   const shareButton = event.target.closest("[data-share-vet-reference]");
   if (shareButton) {
-    shareVetReference(shareButton.dataset.shareVetReference);
+    openPhotoModal(shareButton.dataset.shareVetReference);
   }
 });
 
@@ -2093,8 +2225,19 @@ byId("photoModalCloseBottomBtn").addEventListener("click", closePhotoModal);
 byId("photoModal").addEventListener("click", event => {
   if (event.target === byId("photoModal")) closePhotoModal();
 });
-byId("photoModalShareBtn").addEventListener("click", () => {
-  if (activePhotoModalRecordId) shareVetReference(activePhotoModalRecordId);
+byId("photoModal").addEventListener("cancel", event => { event.preventDefault(); closePhotoModal(); });
+byId("photoModalShareBtn").addEventListener("click", shareVetReference);
+byId("photoModalEmailBtn").addEventListener("click", openVetPhotoEmail);
+byId("lastSavedPhotosBtn").addEventListener("click", () => {
+  const last = currentSessionRecords().slice(-1)[0];
+  if (last) openPhotoModal(last.id);
+});
+byId("recordSessionPhotosBtn").addEventListener("click", () => openSessionPhotos(state.activeSession?.id, "recordScreen"));
+byId("summaryPhotosBtn").addEventListener("click", () => openSessionPhotos(state.activeSession?.id, "summaryScreen"));
+byId("sessionPhotosSearch").addEventListener("input", renderSessionPhotos);
+byId("sessionPhotosBackBtn").addEventListener("click", () => {
+  showScreen(sessionPhotosReturn);
+  window.scrollTo(0, sessionPhotosReturnScroll);
 });
 
 byId("startSessionBtn").addEventListener("click", startSession);
@@ -2197,6 +2340,8 @@ byId("historySearch").addEventListener("input", renderHistory);
 byId("deleteSessionProgress").addEventListener("cancel", event => event.preventDefault());
 
 byId("historySessionList").addEventListener("click", event => {
+  const photos = event.target.closest("[data-session-photos]");
+  if (photos) { openSessionPhotos(photos.dataset.sessionPhotos, "historyScreen"); return; }
   const remove = event.target.closest("[data-delete-session]");
   if (remove) { deleteSession(remove.dataset.deleteSession); return; }
   const reopen = event.target.closest("[data-reopen-session]");

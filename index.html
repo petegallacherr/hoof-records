@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#3b3e40" />
-  <title>Hoof Records 2.5.17</title>
-  <link rel="stylesheet" href="./brand-fonts.css?v=2.5.17">
-  <link rel="stylesheet" href="./styles.css?v=2.5.17">
+  <title>Hoof Records 2.5.18</title>
+  <link rel="stylesheet" href="./brand-fonts.css?v=2.5.18">
+  <link rel="stylesheet" href="./styles.css?v=2.5.18">
 
   <meta name="description" content="Offline hoof-trimming and lameness session records for phones and tablets.">
   <meta name="application-name" content="Hoof Records">
@@ -15,9 +15,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hoof Records">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.5.17">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.5.17">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.5.17">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2.5.18">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=2.5.18">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.5.18">
 </head>
 <body>
   <div id="portraitOnlyOverlay" class="portrait-only-overlay" aria-live="polite">
@@ -33,7 +33,7 @@
         <div class="brand-mark">HR</div>
         <div>
           <h1>Hoof Records</h1>
-          <p id="headerSubtitle">Private lameness recording · 2.5.17</p>
+          <p id="headerSubtitle">Private lameness recording · 2.5.18</p>
         </div>
       </div>
 
@@ -66,9 +66,9 @@
             <button id="followupStartBtn" class="secondary-button start-history-button start-action-button" type="button">Follow-up Manager</button>
             <p id="fuStartHint" class="fu-meta" aria-live="polite"></p>
             <p class="privacy-note">Records stay on this device until you export or clear them.</p>
-            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-2517-NZ-8D3F1A62</span></p>
+            <p class="rights-notice">Hoof Records · Proprietary application. No unauthorised copying, redistribution, rebranding or commercial reuse. Ownership and permitted use subject to agreed arrangements. <span id="releaseFingerprint">HR-2518-NZ-C2B4D961</span></p>
             <div class="app-update-panel" aria-label="App updates">
-              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.5.17</span></p>
+              <p class="app-release-label">Hoof Records <span id="appReleaseVersion">2.5.18</span></p>
               <p id="appUpdateStatus" role="status" aria-live="polite">Update check will start shortly…</p>
               <button id="checkAppUpdateBtn" class="secondary-button" type="button">Check for updates</button>
               <button id="applyAppUpdateBtn" class="primary-xl hidden" type="button">Update now</button>
@@ -347,7 +347,8 @@
                 </div>
                 <input id="takePhotoInput" class="photo-input" type="file" accept="image/*" capture="environment">
                 <input id="choosePhotoInput" class="photo-input" type="file" accept="image/*" multiple>
-                <p class="photo-help">Photos are resized for practical offline storage, saved with this animal, and can later be shared directly with a vet.</p>
+                <p class="photo-help">Tap a photo to enlarge it. Save the animal to keep its photos and share them privately with a vet.</p>
+                <p id="photoProcessingStatus" class="photo-help hidden" role="status"></p>
                 <div id="pendingPhotoGrid" class="pending-photo-grid">
                   <div class="photo-empty">No photos added.</div>
                 </div>
@@ -361,6 +362,8 @@
               <button id="repeatLastBtn" type="button" class="secondary-button">Use last treatment</button>
               <button id="undoBtn" type="button" class="secondary-button">Undo last animal</button>
               <div id="lastSaved" class="last-saved">No animals saved this session.</div>
+              <button id="lastSavedPhotosBtn" type="button" class="secondary-button hidden">Last animal photos / Share with Vet</button>
+              <button id="recordSessionPhotosBtn" type="button" class="secondary-button">View session photos</button>
             </div>
 
             <div class="side-card compact-summary">
@@ -415,6 +418,7 @@
           <button id="farmerReportBtn" type="button" class="primary-xl">Farmer Report</button>
           <button id="shareFarmerReportBtn" type="button" class="primary-xl">Email / Share Farmer Report</button>
           <button id="exportCsvBtn" type="button" class="secondary-button">Export CSV + Email</button>
+          <button id="summaryPhotosBtn" type="button" class="secondary-button">View animal photos</button>
           <button id="followupSessionBtn" type="button" class="secondary-button">Session follow-ups</button>
           <button id="backToRecordsBtn" type="button" class="secondary-button">View records</button>
         </div>
@@ -452,6 +456,20 @@
       </section>
       <dialog id="fuEmailDialog" class="fu-dialog"><h2 id="fuEmailTitle">Veterinary follow-up</h2><p>Review the draft and select the appropriate vet in your email app. Photos are shared separately with the vet.</p><textarea id="fuEmailText" rows="12" aria-label="Veterinary handover draft"></textarea><div class="fu-buttons"><button id="fuEmailOpen" class="primary-xl" type="button">Open email draft</button><button id="fuEmailDownload" class="secondary-button" type="button">Download text</button><button id="fuEmailClose" class="secondary-button" type="button">Close</button></div></dialog>
 
+      <section id="sessionPhotosScreen" class="screen">
+        <div class="summary-header">
+          <div>
+            <span class="eyebrow">VET REFERENCE · PRIVATE</span>
+            <h2 id="sessionPhotosTitle">Animal photos</h2>
+            <p id="sessionPhotosMeta"></p>
+          </div>
+          <button id="sessionPhotosBackBtn" type="button" class="secondary-button">Back</button>
+        </div>
+        <label for="sessionPhotosSearch">Find animal ID</label>
+        <input id="sessionPhotosSearch" type="search" placeholder="Search animal ID">
+        <div id="sessionPhotoAnimals" class="session-photo-animals"></div>
+      </section>
+
       <section id="historyScreen" class="screen">
         <div class="summary-header">
           <div>
@@ -464,7 +482,7 @@
 
         <div class="history-sessions-card">
           <h3>Previous sessions</h3>
-          <p class="history-sessions-note">Reopen a saved session, resend its Farmer Report or delete a finished test session. Finish any active session before deleting. Deletion is permanent; back up real records first.</p>
+          <p class="history-sessions-note">View animal photos, reopen a saved session, resend its Farmer Report or delete a finished test session. Finish any active session before deleting. Deletion is permanent; back up real records first.</p>
           <div id="historySessionList" class="history-session-list"></div>
         </div>
 
@@ -528,7 +546,7 @@
         </div>
       </form>
     </dialog>
-    <div id="photoModal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <dialog id="photoModal" class="photo-modal" aria-labelledby="photoModalTitle">
       <div class="photo-modal-card">
         <div class="photo-modal-header">
           <div>
@@ -537,13 +555,16 @@
           </div>
           <button id="photoModalCloseBtn" class="photo-modal-close" type="button" aria-label="Close">×</button>
         </div>
-        <div id="photoModalGrid" class="modal-photo-grid"></div>
+        <p id="photoModalDetails" class="photo-modal-summary photo-modal-details"></p>
+        <p id="photoShareStatus" class="photo-modal-summary" role="status"></p>
         <div class="photo-modal-actions">
-          <button id="photoModalShareBtn" type="button" class="primary-xl">Share with Vet</button>
-          <button id="photoModalCloseBottomBtn" type="button" class="secondary-button">Close</button>
+          <button id="photoModalShareBtn" type="button" class="primary-xl" disabled>Share with Vet</button>
+          <button id="photoModalEmailBtn" type="button" class="secondary-button" disabled>Open vet email draft</button>
         </div>
+        <div id="photoModalGrid" class="modal-photo-grid"></div>
+        <button id="photoModalCloseBottomBtn" type="button" class="secondary-button photo-download">Close</button>
       </div>
-    </div>
+    </dialog>
 
     <nav id="bottomNav" class="bottom-nav hidden">
       <button type="button" data-nav="recordScreen" class="active">Record</button>
@@ -556,12 +577,12 @@
     <h2 id="deleteSessionProgressTitle">Deleting session</h2>
     <p>Removing associated photos from this device…</p>
   </dialog>
-  <script src="./config.js?v=2.5.17" defer></script>
-  <script src="./report-config.js?v=2.5.17" defer></script>
-  <script src="./report-data.js?v=2.5.17" defer></script>
-  <script src="./report.js?v=2.5.17" defer></script>
-  <script src="./report-pdf.js?v=2.5.17" defer></script>
-  <script src="./followup.js?v=2.5.17" defer></script>
-  <script src="./app.js?v=2.5.17" defer></script>
+  <script src="./config.js?v=2.5.18" defer></script>
+  <script src="./report-config.js?v=2.5.18" defer></script>
+  <script src="./report-data.js?v=2.5.18" defer></script>
+  <script src="./report.js?v=2.5.18" defer></script>
+  <script src="./report-pdf.js?v=2.5.18" defer></script>
+  <script src="./followup.js?v=2.5.18" defer></script>
+  <script src="./app.js?v=2.5.18" defer></script>
 </body>
 </html>

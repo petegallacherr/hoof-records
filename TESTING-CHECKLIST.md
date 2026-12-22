@@ -1,4 +1,17 @@
-# Hoof Records 2.5.17 — Release Testing Checklist
+# Hoof Records 2.5.18 — Release Testing Checklist
+
+## 2.5.18 — Animal photos and veterinary sharing
+
+- Saved session cards have a direct **View animal photos** button with the number of animals carrying photo references. Browse a session by animal ID without reopening it, even after the Farmer Report has been sent or while another session is active. Photo access is also available from the session summary, recording screen/last saved animal and existing history/follow-up controls.
+- Tap a newly captured photo to preview it before saving. The enlarged animal-photo viewer shows uncropped images along with recorded animal ID, farm, date and clinical details. Wait for photo processing to finish before saving or finishing a session; clearing the entry discards in-flight photo processing.
+- Saved JPEG files are loaded before enabling Share with Vet. The share call runs directly from the operator's tap, with labelled attachments and clinical details. If file sharing is unavailable, download each image separately and open the vet email draft; attach the downloaded files manually and select the intended recipient. Nothing is sent automatically or included in the Farmer Report.
+- This is a read-only photo-access update for saved sessions: no data migration or change to localStorage keys, IndexedDB database/store, storage schema, treatment logic or report design. Existing saved photo files remain accessible on the original browser/device if still present. Missing or partially available files are reported; deleted/lost files cannot be recreated from a previously sent PDF. Back up before updating and retain the same website address; do not uninstall or clear site data.
+
+
+- [x] Node logic harness with mocked DOM, stored photos and share/email APIs: exact session scope, animal search, existing photo IDs, immediate staged sharing with correctly named attachments and date, fallback download bytes, email draft, missing/partial files, delayed-load cancellation, pending photo preview/processing cancellation and unchanged session/record storage.
+- [x] JavaScript syntax, HTML ID uniqueness and release archive/checksum consistency.
+- [ ] Test actual IndexedDB photos and native camera/Share with Vet on both Samsung devices, including direct Outlook sharing and manual download/email attachment. Local browser binary unavailable in this test environment; layout, installed PWA updating, offline use and native dialogs still require device verification.
+- [ ] From Previous Sessions, select an already completed fictional session, open View animal photos, select the animal, inspect the image, share to a test recipient, then return without reopening or changing the session. Repeat with an active different session. Check Farmer Reports remain image-free.
 
 ## 2.5.17 — Delete individual saved sessions
 

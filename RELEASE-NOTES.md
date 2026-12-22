@@ -1,4 +1,11 @@
-# Hoof Records 2.5.17 — Release Notes
+# Hoof Records 2.5.18 — Release Notes
+
+## 2.5.18 — Animal photos and veterinary sharing
+
+- Saved session cards have a direct **View animal photos** button with the number of animals carrying photo references. Browse a session by animal ID without reopening it, even after the Farmer Report has been sent or while another session is active. Photo access is also available from the session summary, recording screen/last saved animal and existing history/follow-up controls.
+- Tap a newly captured photo to preview it before saving. The enlarged animal-photo viewer shows uncropped images along with recorded animal ID, farm, date and clinical details. Wait for photo processing to finish before saving or finishing a session; clearing the entry discards in-flight photo processing.
+- Saved JPEG files are loaded before enabling Share with Vet. The share call runs directly from the operator's tap, with labelled attachments and clinical details. If file sharing is unavailable, download each image separately and open the vet email draft; attach the downloaded files manually and select the intended recipient. Nothing is sent automatically or included in the Farmer Report.
+- This is a read-only photo-access update for saved sessions: no data migration or change to localStorage keys, IndexedDB database/store, storage schema, treatment logic or report design. Existing saved photo files remain accessible on the original browser/device if still present. Missing or partially available files are reported; deleted/lost files cannot be recreated from a previously sent PDF. Back up before updating and retain the same website address; do not uninstall or clear site data.
 
 ## 2.5.17 — Delete individual saved sessions
 
