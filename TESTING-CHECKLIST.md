@@ -1,4 +1,15 @@
-# Hoof Records 2.5.18 — Release Testing Checklist
+# Hoof Records 2.6.0 — Release Testing Checklist
+
+## 2.6.0 — Claw selection and per-hoof reports
+
+On each phone, use fictional records and check the following.
+
+- Verify 2.6.0 online, then close and launch offline.
+- View an older session and open its photos. Test sharing with a test recipient.
+- Select Footrot, clear Interdigital, switch hooves and return. Verify the cleared claw stays clear.
+- Save different findings on two hooves. Check the summary, CSV, both report formats and follow-ups.
+- Verify Normal clears other treatments only on that hoof. Check medication and withholding rows.
+- Verify backup restoration on a separate test installation.
 
 ## 2.5.18 — Animal photos and veterinary sharing
 

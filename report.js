@@ -34,30 +34,15 @@ function openFarmerReportWindow(session, records) {
         </tr>`).join("")
     : `<tr><td colspan="6" class="empty">No medicines recorded.</td></tr>`;
 
-  const followUpRows = revisitRecords.length
-    ? revisitRecords.map(record => `
-        <tr>
-          <td>${escapeHtml(record.cow)}</td>
-          <td>${escapeHtml(record.severity)}</td>
-          <td>${escapeHtml(footText(record) || "—")}</td>
-          <td>${escapeHtml(hoofDetailsText(record) || record.lesion || "—")}</td>
-          <td>${escapeHtml((Array.isArray(record.outcome) ? record.outcome : (record.outcome ? [record.outcome] : [])).join(" + ") || "—")}</td>
-          <td>${escapeHtml(photoReferenceText(record))}</td>
-          <td>${escapeHtml(record.notes || "—")}</td>
-        </tr>`).join("")
-    : `<tr><td colspan="7" class="empty">No revisit, veterinary visit, or claw amputation candidates recorded.</td></tr>`;
-
-  const recordRows = records.map(record => `
-    <tr>
-      <td>${escapeHtml(record.cow)}</td>
-      <td>${escapeHtml(record.severity)}</td>
-      <td>${escapeHtml(footText(record) || "—")}</td>
-      <td>${escapeHtml(hoofDetailsText(record) || record.lesion || "—")}</td>
-      <td>${escapeHtml((record.treatment || []).join(" + ") || "—")}</td>
-      <td>${escapeHtml((Array.isArray(record.outcome) ? record.outcome : (record.outcome ? [record.outcome] : [])).join(" + ") || "—")}</td>
-      <td>${escapeHtml(photoReferenceText(record))}</td>
-      <td>${escapeHtml(record.notes || "—")}</td>
-    </tr>`).join("");
+  const card = record => `<article class="animal-card">
+    <h3>Animal ${escapeHtml(record.cow)} <span>Severity ${escapeHtml(record.severity)}/5</span></h3>
+    <table><thead><tr><th>Hoof</th><th>Lesion</th><th>Treatment</th></tr></thead>
+    <tbody>${farmerHoofRows(record).map(row=>`<tr>${row.map(value=>`<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p><strong>Outcome:</strong> ${escapeHtml(outcomeText(record)||"—")}</p>
+    ${record.notes?`<p><strong>Notes:</strong> ${escapeHtml(record.notes)}</p>`:""}
+  </article>`;
+  const followUpRows = revisitRecords.map(card).join("") || "<p>No follow-ups recorded.</p>";
+  const recordRows = records.map(card).join("");
 
   const reportDate = new Date(session.startDateTime).toLocaleDateString();
   const generatedDate = new Date().toLocaleString();
@@ -121,7 +106,7 @@ function openFarmerReportWindow(session, records) {
     <section class="two-col avoid-break">
       <div class="report-card">
         <h2>Lesion breakdown</h2>
-        <table><thead><tr><th>Lesion</th><th class="number">Animals</th></tr></thead>
+        <table><thead><tr><th>Lesion</th><th class="number">Hooves</th></tr></thead>
         <tbody>${breakdownRows(lesionCounts)}</tbody></table>
       </div>
       <div class="report-card">
@@ -146,24 +131,18 @@ function openFarmerReportWindow(session, records) {
 
     <section class="follow-up-section">
       <h2 class="section-title">Follow-up list</h2>
-      <table>
-        <thead><tr><th>Animal ID</th><th>Severity</th><th>Hoof/Hooves</th><th>Lesion</th><th>Outcome(s)</th><th>Photos</th><th>Notes</th></tr></thead>
-        <tbody>${followUpRows}</tbody>
-      </table>
+      ${followUpRows}
     </section>
 
     <section class="complete-section">
       <h2 class="section-title">Complete animal record</h2>
-      <table>
-        <thead><tr><th>Animal ID</th><th>Severity</th><th>Hoof/Hooves</th><th>Lesion</th><th>Treatment</th><th>Outcome(s)</th><th>Photos</th><th>Notes</th></tr></thead>
-        <tbody>${recordRows}</tbody>
-      </table>
+      ${recordRows}
     </section>
 
     <div class="note">
       This report records the lesions and treatments entered during the hoof-trimming session.
       It does not include farm-management recommendations or results of a Hooflife investigation.
-      Treatment and withholding information must be recorded and entered as per the farms animal health plan.
+      Treatment and withholding information must be recorded and entered as per the farm’s animal health plan.
       All treatments and animal identity details are recorded to the best of our abilities.  
     </div>
 

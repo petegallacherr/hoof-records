@@ -67,3 +67,16 @@ h1, h2, h3, .section-title { font-family: var(--font-heading); font-weight: 700;
 
 /* Allow complete birth IDs to wrap inside the animal-ID column. */
 .medicine-section td:first-child, .follow-up-section td:first-child, .complete-section td:first-child { overflow-wrap:anywhere; }
+
+.animal-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0 14px;break-inside:avoid;overflow-wrap:anywhere}
+.animal-card h3{background:var(--slate);border-left:5px solid var(--tan);color:white;padding:9px 12px;margin:0;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.animal-card h3 span{flex-shrink:0;font:12px var(--font-mono)}
+.animal-card table{table-layout:fixed;border:0;border-radius:0}
+.animal-card table th:first-child{width:25%}
+.animal-card table th:nth-child(2){width:43%}
+section .animal-card table th{background:var(--cream);color:var(--slate);font-size:10px;letter-spacing:.02em}
+section .animal-card table td:not(.empty){font:12px/1.45 var(--font-body);white-space:pre-line;overflow-wrap:anywhere}
+.animal-card p{font-size:12px;margin:5px 8px;white-space:pre-line}
+@media screen and (max-width:600px){
+.page{width:calc(100% - 12px);margin:6px auto}.report-body{padding:10px}.report-header{display:block;padding:16px 12px 12px 20px}.brand{flex-wrap:wrap;gap:5px}.report-meta{margin-top:10px;text-align:left}.details,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.detail,.metric{overflow-wrap:anywhere}.medicine-section{overflow-x:auto}.medicine-section table{min-width:500px}.animal-card th,.animal-card td{padding:6px 4px}
+}

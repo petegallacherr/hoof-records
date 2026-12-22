@@ -1,6 +1,7 @@
 // Direct Email / Share PDF renderer. Page layout and PDF drawing commands live here.
 function pdfPlainText(value) {
   return String(value ?? "")
+    .replace(/[·•]/g, " - ").replace(/[\r\n\t]/g, " ")
     .replace(/[–—]/g, "-")
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
@@ -264,55 +265,46 @@ async function buildFarmerReportPdfBlob(session, records) {
     y -= height + 6;
   }
 
-  function addRecordCard(record, compact = false) {
-    const title = `Animal ${record.cow}  |  Severity ${record.severity}`;
-    const hoofLine = `Hoof/Hooves: ${footText(record) || "-"}`;
-    const lesionLine = `Lesion: ${hoofDetailsText(record) || record.lesion || "-"}`;
-    const treatmentLine =
-      `Treatment: ${(record.treatment || []).join(" + ") || "-"} | Outcome: ${outcomeText(record) || "-"}` +
-      `${photoCount(record) ? ` | Photos: ${photoCount(record)}` : ""}`;
-
-    const noteLine = record.notes ? `Notes: ${record.notes}` : "";
-    const lines = [
-      ...wrapPdfText(hoofLine, 80),
-      ...wrapPdfText(lesionLine, 80),
-      ...wrapPdfText(treatmentLine, 80),
-      ...(noteLine ? wrapPdfText(noteLine, 80) : [])
-    ];
-
-    const bodyLineHeight = compact ? 11 : 12;
-    const height = 29 + Math.max(2, lines.length) * bodyLineHeight + 10;
-
-    ensureSpace(height + 7);
-
-    const topY = y;
-    fillRect(left, topY - height, 511, height, 0.992, 0.988, 0.973);
-    strokeRect(left, topY - height, 511, height);
-
-    fillRect(left, topY - 25, 511, 25, 0.404, 0.443, 0.502);
-    fillRect(left, topY - 25, 6, 25, 0.788, 0.620, 0.447);
-    addPdfCellText(title, left + 14, topY - 16.5, 8.5, true, true);
-
-    let textY = topY - 40;
-    lines.forEach((line, index) => {
-      const isLabelLine =
-        index === 0 ||
-        line.startsWith("Lesion:") ||
-        line.startsWith("Treatment:") ||
-        line.startsWith("Notes:");
-
-      addPdfCellText(
-        line,
-        left + 13,
-        textY,
-        compact ? 7.4 : 7.7,
-        isLabelLine && index === 0,
-        false
-      );
-      textY -= bodyLineHeight;
+  function addRecordCard(record, compact=false, heading="") {
+    const title = `Animal ${record.cow}  |  Severity ${record.severity}/5`;
+    const xs=[left+11,left+137,left+355];
+    const linesFor=(value,limit)=>String(value).split("\n").flatMap(part=>wrapPdfText(part,limit))
+      .flatMap(line=>line.match(new RegExp(".{1,"+limit+"}","g")) || [""]);
+    const rows=farmerHoofRows(record).map(row=>{
+      const columns=row.map((v,i)=>linesFor(v,[22,39,25][i]));
+      return {columns,height:Math.max(...columns.map(c=>c.length))*11+9};
     });
-
-    y -= height + 7;
+    const tail=[...linesFor("Outcome: "+(outcomeText(record)||"-"),80),
+      ...(record.notes?linesFor("Notes: "+record.notes,80):[])];
+    const base=44+rows.reduce((n,r)=>n+r.height,0);
+    const total=base+tail.length*11+12;
+    ensureSpace(Math.min(738,total+8+(heading?40:0)));
+    if(heading) addHeading(heading);
+    function banner(continued) {
+      fillRect(left,y-24,511,24,.404,.443,.502);
+      fillRect(left,y-24,6,24,.788,.620,.447);
+      addPdfCellText(title+(continued?" (continued)":""),left+12,y-16,9,true,true);
+      y-=24;
+    }
+    banner(false);
+    fillRect(left,y-20,511,20,.949,.929,.878);
+    ["HOOF","LESION","TREATMENT"].forEach((label,i)=>addPdfCellText(label,xs[i],y-13,8,true));
+    y-=20;
+    for (const {columns,height} of rows) {
+      strokeRect(left,y-height,511,height);
+      columns.forEach((lines,i)=>lines.forEach((line,j)=>addPdfCellText(line,xs[i],y-13-j*11,8.5,i===0 && !j)));
+      y-=height;
+    }
+    while(tail.length){
+      if(y-bottom<24){newPage();banner(true)}
+      const chunk=tail.splice(0,Math.max(1,Math.floor((y-bottom-11)/11)));
+      const h=chunk.length*11+10;
+      fillRect(left,y-h,511,h,.992,.988,.973);
+      strokeRect(left,y-h,511,h);
+      chunk.forEach((line,j)=>addPdfCellText(line,left+11,y-14-j*11,8.5,line.startsWith("Outcome:")));
+      y-=h;
+    }
+    y-=8;
   }
 
   function addNoteCard(text) {
@@ -372,7 +364,7 @@ async function buildFarmerReportPdfBlob(session, records) {
   }
 
   addBreakdownCardPair(
-    "LESION BREAKDOWN",
+    "LESION BREAKDOWN (HOOVES)",
     lesionCounts,
     "TREATMENTS PROVIDED",
     treatmentCounts
@@ -385,8 +377,9 @@ async function buildFarmerReportPdfBlob(session, records) {
     outcomeCounts
   );
 
-  addHeading("FOLLOW-UP LIST");
   if (!revisitRecords.length) {
+    ensureSpace(82);
+    addHeading("FOLLOW-UP LIST");
     fillRect(left, y - 34, 511, 34, 0.992, 0.988, 0.973);
     strokeRect(left, y - 34, 511, 34);
     addPdfCellText(
@@ -399,13 +392,12 @@ async function buildFarmerReportPdfBlob(session, records) {
     );
     y -= 40;
   } else {
-    revisitRecords.forEach(record => addRecordCard(record, true));
+    revisitRecords.forEach((record,i) => addRecordCard(record, true, i?"":"FOLLOW-UP LIST"));
   }
 
-  addHeading("COMPLETE ANIMAL RECORD");
-  records.forEach(record => addRecordCard(record, false));
+  records.forEach((record,i) => addRecordCard(record, false, i?"":"COMPLETE ANIMAL RECORD"));
 
-  addHeading("IMPORTANT NOTE");
+
   addNoteCard(
     "This report records the lesions and treatments entered during the hoof-trimming session. It does not include farm-management recommendations or results of a Hooflife investigation. Treatment and withholding information must be recorded and entered as per the farm's animal health plan. All treatments and animal identity details are recorded to the best of our abilities."
   );

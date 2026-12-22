@@ -20,9 +20,9 @@ function formatWithholding(value, unit) {
 function buildFarmerReportData(records) {
   const averageSeverity = (records.reduce((sum, record) => sum + Number(record.severity || 0), 0) / records.length).toFixed(1);
   const highSeverity = records.filter(record => Number(record.severity) >= 4).length;
-  const treatmentCounts = countValues(records.flatMap(record => record.treatment || []));
+  const treatmentCounts = countValues(records.flatMap(record => (record.treatment || []).filter(t=>t!=="No" || record.treatment.length===1).map(t=>treatmentLabel([t]))));
   const lesionCounts = countValues(records.flatMap(record => hoofDetailArray(record).map(detail => detail.lesion)));
-  const footCounts = countValues(records.flatMap(record => footArray(record)));
+  const footCounts = countValues(records.flatMap(record => footArray(record).map(hoofName)));
   const outcomeCounts = countValues(records.flatMap(outcomeArray));
   const revisitRecords = records.filter(record => outcomeArray(record).some(outcome =>
     ["Revisit", "Arrange Vet Visit", "Claw Amp Candidate"].includes(outcome)));
@@ -48,4 +48,22 @@ function getFarmerReportBrand() {
   const brand = settings?.profiles[settings.activeProfile];
   if (!brand) throw new Error("Report clinic profile is not configured.");
   return { ...brand, logoUrl: new URL(brand.logoPath, window.location.href).href };
+}
+
+function hoofName(foot) {
+  return ({LF:"Left front", RF:"Right front", LR:"Left rear", RR:"Right rear"})[normalizeFootCode(foot)] || foot || "—";
+}
+function treatmentLabel(values) {
+  const items=Array.isArray(values)?values:values?[values]:[];
+  return items.map(t=>({No:items.length>1?"Normal":"No treatment",Nerve:"Nerve block",Refil:"Refil kit (CuSO4)"})[t] || t).join(", ");
+}
+function farmerHoofRows(r) {
+  const details=hoofDetailArray(r);
+  // Older animal-level records cannot reliably associate a treatment with a particular foot.
+  if (!r.hoofDetails || !details.length) return [[footArray(r).map(hoofName).join(", ") || "—",r.lesion || "—",treatmentLabel(r.treatment) || "—"]];
+  return details.map(d=>[
+    [hoofName(d.foot),d.claw].filter(Boolean).join("\n"),
+    [d.lesion || "—",(d.descriptors || []).join(", ")].filter(Boolean).join("\n"),
+    treatmentLabel(d.treatment) || "—"
+  ]);
 }

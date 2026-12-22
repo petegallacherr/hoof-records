@@ -379,7 +379,7 @@ async function backupAllDeviceData() {
 
     const envelope = await encryptBackup(payload, password);
     const blob = new Blob([JSON.stringify(envelope)], { type: "application/json" });
-    const date = new Date().toISOString().slice(0, 10);
+    const date = localDateKey();
     downloadBlob(blob, `hoof-records-encrypted-backup-${date}.json`);
     showToast("Encrypted device backup downloaded");
   } catch (error) {
@@ -632,7 +632,7 @@ function vetReferenceSummary(record) {
     `Animal ${record.cow} · Severity ${record.severity || "-"}`,
     `Recorded: ${record.date || "Not recorded"}${record.time ? " · " + record.time : ""}`,
     hoofDetailsText(record) || record.lesion || "Lesion not recorded",
-    `Treatment: ${(record.treatment || []).join(" + ") || "-"}`,
+    `Treatment: ${treatmentLabel(record.treatment) || "-"}`,
     `Outcome: ${outcomeText(record) || "-"}`
   ];
   if (record.notes) lines.push(`Notes: ${record.notes}`);
@@ -895,7 +895,7 @@ document.querySelectorAll("[data-group]").forEach(group => {
 
           if (state.activeFoot && state.defaultTreatments.length) {
             const detail = state.hoofDetails[state.activeFoot] || { lesion: "", treatment: [] };
-            detail.treatment = uniqueValues([...detail.treatment, ...state.defaultTreatments]);
+            detail.treatment = uniqueValues([...detail.treatment.filter(t=>t!=="No"), ...state.defaultTreatments]);
             state.hoofDetails[state.activeFoot] = detail;
             setMultiChoice("treatment", detail.treatment);
             renderHoofAssignments();
@@ -979,9 +979,67 @@ function uniqueValues(values) {
   return [...new Set((values || []).filter(Boolean))];
 }
 
+function localDateKey(date = new Date()) {
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+}
+
+const clawNames = ["Medial (inside)", "Lateral (outside)", "Both claws", "Interdigital"];
+const descriptorsByLesion = {
+  "White line": ["Separation","Abscess","Foreign body","Underrun sole","Tracking to coronary band","Chronic / recurring"],
+  "Sole ulcer": ["Typical site","Underrun sole","Exposed corium","Granulation tissue","Chronic / recurring"],
+  "Toe ulcer": ["Underrun toe","Toe necrosis","Exposed corium","Chronic / recurring"]
+};
+function changeLesion(d, lesion) {
+  if (d.lesion === lesion) return;
+  d.lesion = lesion;
+  d.descriptors = [];
+  d.claw = ["Footrot","Interdigital hyperplasia"].includes(lesion) ? "Interdigital" : "";
+}
+function extraFields(d) {
+  return {claw:d?.claw || "", descriptors:Array.isArray(d?.descriptors) ? [...d.descriptors] : []};
+}
+function renderExtras() {
+  const panel=byId("lesionExtras"), d=state.hoofDetails[state.activeFoot];
+  if (!d?.lesion || panel.dataset.foot !== state.activeFoot) panel.open=false;
+  panel.dataset.foot=state.activeFoot;
+  panel.classList.toggle("hidden", !d?.lesion);
+  if (!d?.lesion) return;
+  const options=descriptorsByLesion[d.lesion] || [];
+  const claws=["White line","Sole ulcer","Toe ulcer","Bruising"].includes(d.lesion) ? clawNames.slice(0,3) : clawNames;
+  const selected=d.descriptors || [];
+  byId("extrasCount").textContent=[d.claw, selected.length ? "+"+selected.length : ""].filter(Boolean).join(" ") || "Optional";
+  byId("clawLabel").textContent=hoofName(state.activeFoot)+" · Tap again to deselect";
+  byId("descriptorLabel").classList.toggle("hidden", !options.length);
+  function draw(id,values,chosen) {
+    const group=byId(id);
+    if (group.dataset.options !== JSON.stringify(values)) {
+      group.dataset.options=JSON.stringify(values);
+      group.replaceChildren(...values.map(value=>{
+        const b=document.createElement("button");
+        b.type="button"; b.textContent=value;
+        b.onclick=()=>{
+          const current=state.hoofDetails[state.activeFoot];
+          if(!current?.lesion) return;
+          if(id==="clawChoices") current.claw=current.claw===value?"":value;
+          else {
+            const items=current.descriptors || [];
+            current.descriptors=items.includes(value)?items.filter(x=>x!==value):[...items,value];
+          }
+          renderHoofAssignments();
+        };
+        return b;
+      }));
+    }
+    for (const b of group.children) b.setAttribute("aria-pressed",String(chosen.includes(b.textContent)));
+  }
+  draw("clawChoices",claws,[d.claw]);
+  draw("descriptorChoices",options,selected);
+}
+
 function hoofDetailArray(record) {
   if (Array.isArray(record?.hoofDetails)) {
     return record.hoofDetails.filter(detail => detail && detail.foot).map(detail => ({
+      ...extraFields(detail),
       foot: normalizeFootCode(detail.foot),
       lesion: detail.lesion || "",
       treatment: [...(detail.treatment || [])]
@@ -989,6 +1047,7 @@ function hoofDetailArray(record) {
   }
   if (record?.hoofDetails && typeof record.hoofDetails === "object") {
     return Object.entries(record.hoofDetails).filter(([foot]) => !!foot).map(([foot, detail]) => ({
+      ...extraFields(detail),
       foot: normalizeFootCode(foot),
       lesion: detail?.lesion || "",
       treatment: [...(detail?.treatment || [])]
@@ -1009,8 +1068,8 @@ function hoofDetailsText(record) {
   const details = hoofDetailArray(record);
   if (!details.length) return "";
   return details.map(detail => {
-    const treatmentText = (detail.treatment || []).join(" + ");
-    return `${detail.foot}: ${detail.lesion || "No lesion"}${treatmentText ? " · " + treatmentText : ""}`;
+    const treatmentText = treatmentLabel(detail.treatment);
+    return `${detail.foot}: ${[detail.claw,detail.lesion || "No lesion",...(detail.descriptors || [])].filter(Boolean).join(", ")}${treatmentText ? " · " + treatmentText : ""}`;
   }).join("; ");
 }
 
@@ -1019,6 +1078,7 @@ function assignedTreatmentArray() {
 }
 
 function renderHoofAssignments() {
+  renderExtras();
   const preview = byId("hoofAssignmentsPreview");
   if (!preview) return;
 
@@ -1044,8 +1104,8 @@ function renderHoofAssignments() {
     <div class="hoof-assignment-item">
       <div>
         <strong>${detail.foot}</strong>
-        <div>${detail.lesion || "No lesion selected"}</div>
-        <div class="hoof-assignment-meta">${(detail.treatment || []).join(" + ") || "No treatment selected"}</div>
+        <div>${escapeHtml([detail.claw,detail.lesion || "No lesion selected",...(detail.descriptors||[])].filter(Boolean).join(", "))}</div>
+        <div class="hoof-assignment-meta">${escapeHtml(treatmentLabel(detail.treatment) || "No treatment selected")}</div>
       </div>
       <button type="button" class="hoof-remove-btn" data-remove-hoof="${detail.foot}" aria-label="Remove ${detail.foot}">×</button>
     </div>
@@ -1292,7 +1352,7 @@ async function saveCow() {
   const record = {
     id: recordId,
     sessionId: state.activeSession.id,
-    date: new Date().toISOString().slice(0, 10),
+    date: localDateKey(),
     time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     farm: state.activeSession.farm,
     mob: state.activeSession.mob,
@@ -1551,7 +1611,7 @@ function renderSummary() {
       r.severity,
       footText(r) || "—",
       hoofDetailsText(r) || (r.lesion || "—"),
-      (r.treatment || []).join(" + ") || "—",
+      treatmentLabel(r.treatment) || "—",
       r.notes || "—"
     ].forEach(value => {
       const td = document.createElement("td");
@@ -1604,9 +1664,7 @@ async function shareFarmerReportForSession(session, records) {
 
   const farm = session.farm || "Farm";
   const mob = session.mob || "";
-  const reportDate = new Date(session.startDateTime || Date.now())
-    .toISOString()
-    .slice(0, 10);
+  const reportDate = localDateKey(new Date(session.startDateTime || Date.now()));
 
   const safeFarm =
     farm.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() ||
@@ -1699,7 +1757,7 @@ function exportRecords(records, filename) {
     "Cow Number", "Severity", "Hoof/Hooves", "Hoof Details", "Lesion", "Treatment",
     "NSAID Drug", "NSAID Dose mL", "NSAID Milk WHP", "NSAID Milk Unit", "NSAID Meat WHP", "NSAID Meat Unit",
     "Antibiotic Drug", "Antibiotic Dose mL", "Antibiotic Milk WHP", "Antibiotic Milk Unit", "Antibiotic Meat WHP", "Antibiotic Meat Unit",
-    "Local Anaesthetic Dose mL", "Outcome(s)", "Notes"
+    "Local Anaesthetic Dose mL", "Outcome(s)", "Notes", "Claw by hoof", "Descriptors by hoof"
   ];
 
   const rows = records.map(r => [
@@ -1707,7 +1765,9 @@ function exportRecords(records, filename) {
     r.cow, r.severity, footText(r), hoofDetailsText(r), r.lesion, (r.treatment || []).join(" + "),
     r.nsaidDrug || "", r.nsaidDoseMl || "", r.nsaidMilkWhp || "", r.nsaidMilkUnit || "", r.nsaidMeatWhp || "", r.nsaidMeatUnit || "",
     r.antibioticDrug || "", r.antibioticDoseMl || "", r.antibioticMilkWhp || "", r.antibioticMilkUnit || "", r.antibioticMeatWhp || "", r.antibioticMeatUnit || "",
-    r.localAnaestheticDoseMl || "", (Array.isArray(r.outcome) ? r.outcome : (r.outcome ? [r.outcome] : [])).join(" + "), r.notes
+    r.localAnaestheticDoseMl || "", (Array.isArray(r.outcome) ? r.outcome : (r.outcome ? [r.outcome] : [])).join(" + "), r.notes,
+    hoofDetailArray(r).filter(d=>d.claw).map(d=>d.foot+": "+d.claw).join("; "),
+    hoofDetailArray(r).filter(d=>d.descriptors?.length).map(d=>d.foot+": "+d.descriptors.join(", ")).join("; ")
   ]);
 
   const escapeCsv = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
@@ -1918,7 +1978,7 @@ function renderHistory() {
       r.severity,
       footText(r) || "—",
       hoofDetailsText(r) || (r.lesion || "—"),
-      (r.treatment || []).join(" + ") || "—"
+      treatmentLabel(r.treatment) || "—"
     ].forEach(value => {
       const td = document.createElement("td");
       td.textContent = value;
@@ -1980,7 +2040,7 @@ document.querySelectorAll('[data-group="lesion"] button').forEach(button => {
     }
 
     const detail = ensureActiveHoofDetail();
-    detail.lesion = button.dataset.value;
+    changeLesion(detail, button.dataset.value);
 
     // Footrot workflow: automatically add Antibiotic to this hoof.
     // It remains manually deselectable if required.
@@ -1989,7 +2049,7 @@ document.querySelectorAll('[data-group="lesion"] button').forEach(button => {
       !detail.treatment.includes("Antibiotic");
 
     if (antibioticAdded) {
-      detail.treatment = [...detail.treatment, "Antibiotic"];
+      detail.treatment = [...detail.treatment.filter(t=>t!=="No"), "Antibiotic"];
     }
 
     setSingleChoice("lesion", detail.lesion);
@@ -2014,7 +2074,7 @@ document.querySelectorAll('[data-group="treatment"] button').forEach(button => {
     const value = button.dataset.value;
     detail.treatment = detail.treatment.includes(value)
       ? detail.treatment.filter(item => item !== value)
-      : [...detail.treatment, value];
+      : value === "No" ? ["No"] : [...detail.treatment.filter(t=>t!=="No"), value];
 
     setMultiChoice("treatment", detail.treatment);
     renderHoofAssignments();
@@ -2287,7 +2347,7 @@ byId("hoofAssignmentsPreview").addEventListener("click", event => {
 byId("exportCsvBtn").addEventListener("click", () => {
   if (!state.activeSession) return;
 
-  const exportDate = new Date().toISOString().slice(0,10);
+  const exportDate = localDateKey();
   const filename =
     `hoof-records-${state.activeSession.farm.replace(/\s+/g, "-").toLowerCase()}-${exportDate}.csv`;
 
@@ -2311,7 +2371,7 @@ byId("exportCsvBtn").addEventListener("click", () => {
 });
 
 byId("exportAllBtn").addEventListener("click", () => {
-  const exportDate = new Date().toISOString().slice(0,10);
+  const exportDate = localDateKey();
   const filename = `hoof-records-all-${exportDate}.csv`;
 
   exportRecords(allRecords(), filename);

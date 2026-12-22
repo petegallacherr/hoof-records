@@ -1,4 +1,8 @@
-# Hoof Records 2.5.18 — IT Handover
+# Hoof Records 2.6.0 — IT Handover
+
+## 2.6.0 — Claw selection and per-hoof reports
+
+Keep the same Pages URL and storage keys. Deploy all assets together. Verify the update online before testing offline. Check downstream CSV imports for the two additional columns.
 
 ## 2.5.18 — Animal photos and veterinary sharing
 

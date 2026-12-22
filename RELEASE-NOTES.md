@@ -1,4 +1,10 @@
-# Hoof Records 2.5.18 — Release Notes
+# Hoof Records 2.6.0 — Release Notes
+
+## 2.6.0 — Claw selection and per-hoof reports
+
+Claw and lesion details are optional for each hoof. Tap the chosen claw again to clear it. Footrot and interdigital hyperplasia suggest Interdigital. Toe ulcer has its own button. Record hoof wall cracks under Other. Normal clears other treatments on that hoof.
+
+Farmer reports list each hoof alongside its lesion and treatment. Older animal-level entries stay grouped. Photos remain available separately for vets. CSV adds two columns at the end for claw and descriptors. Export filenames use the local date.
 
 ## 2.5.18 — Animal photos and veterinary sharing
 

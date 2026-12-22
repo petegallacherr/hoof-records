@@ -1573,3 +1573,18 @@ dialog.photo-modal::backdrop { background: rgba(59,62,64,.75); }
 .photo-modal-actions { grid-template-columns: minmax(0,1fr); }
 .photo-modal-actions [hidden] { display: none !important; }
 .photo-modal-actions button:disabled { opacity: .55; }
+
+/* 2.6 optional per-hoof fields */
+[data-group="lesion"] button:last-child {grid-column:1/-1}
+#lesionExtras {margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel-soft)}
+#lesionExtras summary {display:flex;align-items:center;gap:8px;min-height:52px;padding:10px;cursor:pointer;font-size:16px;font-weight:700;list-style:none}
+#lesionExtras summary::-webkit-details-marker {display:none}
+#lesionExtras summary::before {content:"+";font-size:22px;color:#76512f}
+#lesionExtras[open] summary::before {content:"−"}
+#extrasCount {margin-left:auto;font-size:14px;font-weight:500;text-align:right;color:var(--muted)}
+.extras-body {padding:0 10px 12px}
+.extras-body h3 {margin:10px 0 8px;text-align:center;font-size:17px}
+.extras-body [role=group] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.extras-body button {border:1px solid var(--line);background:white;color:var(--slate);border-radius:11px;font-weight:700;font-size:16px;min-height:50px;padding:8px 5px;overflow-wrap:anywhere}
+.extras-body button:last-child:nth-child(odd) {grid-column:1/-1}
+.extras-body button[aria-pressed=true] {background:var(--button);border:2px solid #708451;color:var(--charcoal)}
