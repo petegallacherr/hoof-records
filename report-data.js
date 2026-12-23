@@ -78,11 +78,23 @@ const hoofZones=[['Heel end',0,'M21 81C34 20 89 1 130 24Q158 39 155 99Q99 62 51 
 // Reuse the existing manual key so Buttons and Diagram toggle one finding.
 const ihMarker={id:"manual-Interdigital-Interdigital hyperplasia",path:"M184 108L204 132L184 156L164 132Z"};
 const hoofGuide = "Heels at top, toes below. Lateral = outside claw. Medial = inside claw. Colour shows location only.";
+// Legacy foot/claw rows and manual items can identify an interdigital symbol.
+// Do not infer a sole zone or change any saved data.
+function reportItems(d) {
+  const entries=d.items?.length?d.items:[d];
+  return entries.map(item=>{
+    if(item.claw!=="Interdigital" || (item.id && !String(item.id).startsWith("manual-")) ||
+       (item.area && item.area!=="Between claws"))return item;
+    if(item.lesion==="Interdigital hyperplasia")return {...item,id:ihMarker.id};
+    if(item.lesion==="Footrot")return {...item,id:"fr"};
+    return item;
+  });
+}
 function illustratedRows(record, compact=false) {
   const details=hoofDetailArray(record);
   return farmerHoofRows(record).map((cells,i)=>{
     const d=details[i], plain={cells};
-    if(compact || !d?.items?.length || !["LF","RF","LR","RR"].includes(d.foot)) return plain;
+    if(compact || !d || !record.hoofDetails || !["LF","RF","LR","RR"].includes(d.foot)) return plain;
     const sides=["Lateral","Medial"];
     if(d.foot.startsWith("R")) sides.reverse();
     const parts=sides.flatMap((side,index)=>hoofZones.map(([area,,path],j)=>({
@@ -94,7 +106,7 @@ function illustratedRows(record, compact=false) {
       Bruising:"#db9433","Sole abscess":"#936327","Digital dermatitis":"#bf4844",Footrot:"#9455a6",
       "Toe ulcer":"#20466f","Interdigital hyperplasia":"#327949"}));
     const groups=new Map();
-    for(const item of d.items) {
+    for(const item of reportItems(d)) {
       const part=parts.find(p=>p.side ? p.side===item.claw && p.area===item.area : p.id===item.id);
       const color=part?(palette.get(item.lesion)||"#566c47"):null;
       if(part)part.color=color;
@@ -108,6 +120,6 @@ function illustratedRows(record, compact=false) {
     if(!parts.some(p=>p.color))return plain;
     const findings=Array.from(groups.values(),g=>({...g,detail:[g.areas.join(", "),g.descriptors].filter(Boolean).join(" · ")}));
     if(d.stone)findings.push({title:"Stone between claws",detail:""});
-    return {cells:[cells[0],cells[1],cells[2].split(", ").join("\n")],sides,parts:parts.filter(p=>p.side||p.color),findings};
+    return {cells:[hoofName(d.foot),cells[1],cells[2].split(", ").join("\n")],sides,parts:parts.filter(p=>p.side||p.color),findings};
   });
 }

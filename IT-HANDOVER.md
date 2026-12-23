@@ -1,4 +1,8 @@
-# Hoof Records 2.6.4 — IT Handover
+# Hoof Records 2.6.5 — IT Handover
+
+## 2.6.5 — Saved interdigital findings
+
+Regenerate an older session with an explicit Interdigital claw. Check for the hyperplasia diamond or footrot circle in Complete animal record in both outputs. No precise tap is inferred. Entries without location stay in text. Follow-up list, CSV and stored records are unchanged.
 
 ## 2.6.4 — Interdigital hyperplasia
 
