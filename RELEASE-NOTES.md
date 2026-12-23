@@ -1,4 +1,8 @@
-# Hoof Records 2.6.3 — Release Notes
+# Hoof Records 2.6.4 — Release Notes
+
+## 2.6.4 — Interdigital hyperplasia
+
+Tap the green IH diamond below the footrot circle. Tap again to remove it. Test with a second lesion, swap claw positions, and confirm the diamond stays centred in the complete animal record in both report formats. The Buttons option uses the same selection. Previously saved manual IH findings explicitly marked Interdigital also display the diamond. No storage changes.
 
 ## 2.6.3 — Farmer report diagrams
 

@@ -1037,7 +1037,7 @@ function applyScore(d){
 const hoofMapUI=(()=>{
 const $=id=>document.getElementById(id), feet=['Front left','Front right','Rear left','Rear right'],M='Medial',L='Lateral',I='Interdigital',W='White line',U='Sole ulcer',A='Sole abscess',B='Bruising',D='Digital dermatitis',F='Footrot',C='Hoof wall crack',X='White line breakout',H='Interdigital hyperplasia';
 const lesions=[W,U,A,B,'Toe ulcer',D,F,H,C,X,'Overgrown','Laminitis','Other'];
-const key=[[W,'#9dd5cd','1'],[U,'#b7c9ef','2'],[A,'#e6d19c','3'],[B,'linear-gradient(135deg,#b7c9ef 50%,#e6d19c 50%)','B'],[D,'#eeaea2','DD'],[F,'#d8bee9','FR']];
+const key=[[W,'#9dd5cd','1'],[U,'#b7c9ef','2'],[A,'#e6d19c','3'],[B,'linear-gradient(135deg,#b7c9ef 50%,#e6d19c 50%)','B'],[D,'#eeaea2','DD'],[F,'#d8bee9','FR'],[H,'#acd8a5','IH']];
 const zones=hoofZones;
 let manual=false,swap=false;
 function active(){
@@ -1103,11 +1103,12 @@ function render(){
  function draw(id,d,x,y,k,c,area,mirror=false){
  const [name,color,num]=key[k],selected=items.find(r=>r.id===id),on=!!selected;
  actions.push(()=>pick(id,name,c,area));
- svg+='<path role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+[c,area,name].filter(Boolean).join(', ')+'" class="zone '+(selected?.lesion===B?'bruised':'')+'" fill="'+color+'" transform="'+(mirror?'translate(368 0) scale(-1 1)':'translate(0 0)')+'" d="'+d+'"/><text class="mark '+(on?'picked':'')+'" x="'+(mirror?368-x:x)+'" y="'+(y+4)+'">'+(on?(selected.lesion===B?'B':'✓'):num)+'</text>'
+ svg+='<path data-marker="'+(id===ihMarker.id?'ih':'')+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+[c,area,name].filter(Boolean).join(', ')+'" class="zone '+(selected?.lesion===B?'bruised':'')+'" fill="'+color+'" transform="'+(mirror?'translate(368 0) scale(-1 1)':'translate(0 0)')+'" d="'+d+'"/><text class="mark '+(on?'picked':'')+'" x="'+(mirror?368-x:x)+'" y="'+(y+4)+'">'+(on?(selected.lesion===B?'B':'✓'):num)+'</text>'
  }
  sides.forEach((c,i)=>zones.forEach(([a,k,d,x,y],j)=>draw(c+j,d,x,y,k,c,a,!!i)));
  draw('dd','M184 6L206 44H162Z',184,31,4,'','Between heels');
  draw('fr','M184 58a21 21 0 1 0 .01 0Z',184,79,5,I,'Between claws');
+ draw(ihMarker.id,ihMarker.path,184,132,6,I,'Between claws');
  $('map').innerHTML=svg;
  $('map').querySelectorAll('path').forEach((p,i)=>{p.onclick=actions[i];p.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();actions[i]()}}});
  $('bruise').replaceChildren(...sides.map(c=>{
@@ -1118,15 +1119,17 @@ function render(){
  for(const id of ['crack','band'])paint($(id),items.some(r=>r.id===id));
  $('claws').replaceChildren(...[M,L,'Both',I].map(c=>btn(c,()=>{s.manualClaw=s.manualClaw===c?'':c;render()},c===s.manualClaw)));
  $('list').replaceChildren(...lesions.map(n=>{
-  const c=s.manualClaw||([F,H].includes(n)?I:'');
+  const c=n===H?I:(s.manualClaw||(n===F?I:''));
   const id='manual-'+c+'-'+n;
-  return btn(n,()=>pick(id,n,c,''),items.some(r=>r.id===id))
+  return btn(n,()=>pick(id,n,c,n===H?'Between claws':''),items.some(r=>r.id===id))
  }));
 }
-$('key').innerHTML=key.map(([n,col,num])=>'<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><i style="background:'+col+'">'+num+'</i>'+n+'</div>').join('');
+$('key').innerHTML=key.map(([n,col,num])=>'<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><i class="'+(n===H?'ih-key':'')+'" style="background:'+col+'">'+num+'</i>'+n+'</div>').join('');
 $('stone').onchange=e=>{active().stone=e.target.checked;commit()};
 $('change').onchange=e=>{const items=active().items,r=items.at(-1),n=e.target.value;
  if(r&&n){if(r.lesion!==n)r.descriptors=[];r.lesion=n;if(r.id.startsWith('manual-')){
+ if(r.id===ihMarker.id && n!==H)r.area='';
+ if(n===H){r.claw=I;r.area='Between claws'}
  r.id='manual-'+r.claw+'-'+n;active().items=items.filter(a=>a===r||a.id!==r.id)
  }}commit()};
 $('flip').onclick=()=>{swap=!swap;render()};
@@ -1143,7 +1146,7 @@ function renderExtras() {
   if (!d?.lesion) return;
   const options=descriptorsByLesion[d.lesion] || [];
   const claws=["White line","Sole ulcer","Toe ulcer","Bruising"].includes(d.lesion) ? clawNames.slice(0,3) : clawNames;
-  byId("clawChoices").hidden=byId("clawLabel").hidden=/^(Medial|Lateral)\d$/.test(d.id);
+  byId("clawChoices").hidden=byId("clawLabel").hidden=d.id===ihMarker.id||/^(Medial|Lateral)\d$/.test(d.id);
   panel.classList.toggle("hidden",byId("clawChoices").hidden&&!options.length);
   const selected=d.descriptors || [];
   byId("extrasCount").textContent=[d.claw, selected.length ? "+"+selected.length : ""].filter(Boolean).join(" ") || "Optional";

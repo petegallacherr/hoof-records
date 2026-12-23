@@ -75,6 +75,8 @@ const hoofZones=[['Heel end',0,'M21 81C34 20 89 1 130 24Q158 39 155 99Q99 62 51 
 ['Toe edge',0,'M99 271L120 250Q156 290 150 232L146 207L170 202L179 294Q181 328 149 311Q126 299 99 271Z',148,292],
 ['Central sole',1,'M51 93Q99 62 155 99L162 151Q132 200 111 199Q87 198 52 162Q74 132 51 93Z',110,133],
 ['Forward sole',2,'M52 162Q87 198 111 199Q132 200 162 151L170 202L146 207L150 232Q156 290 120 250Q80 209 52 162Z',128,220]];
+// Reuse the existing manual key so Buttons and Diagram toggle one finding.
+const ihMarker={id:"manual-Interdigital-Interdigital hyperplasia",path:"M184 108L204 132L184 156L164 132Z"};
 const hoofGuide = "Heels at top, toes below. Lateral = outside claw. Medial = inside claw. Colour shows location only.";
 function illustratedRows(record, compact=false) {
   const details=hoofDetailArray(record);
@@ -87,20 +89,21 @@ function illustratedRows(record, compact=false) {
       side,area,path,mirror:!!index,id:side+j
     })));
     parts.push({id:"dd",path:"M184 6L206 44L162 44Z"},
-      {id:"fr",path:"M184 58C212 58 212 100 184 100C156 100 156 58 184 58Z"});
+      {id:"fr",path:"M184 58C212 58 212 100 184 100C156 100 156 58 184 58Z"},{...ihMarker});
     const palette=new Map(Object.entries({"White line":"#087d7c","Sole ulcer":"#435ca4",
       Bruising:"#db9433","Sole abscess":"#936327","Digital dermatitis":"#bf4844",Footrot:"#9455a6",
-      "Toe ulcer":"#20466f","Interdigital hyperplasia":"#674884"}));
+      "Toe ulcer":"#20466f","Interdigital hyperplasia":"#327949"}));
     const groups=new Map();
     for(const item of d.items) {
       const part=parts.find(p=>p.side ? p.side===item.claw && p.area===item.area : p.id===item.id);
       const color=part?(palette.get(item.lesion)||"#566c47"):null;
       if(part)part.color=color;
-      const title=[item.lesion==="White line"?"White line disease":item.lesion,item.claw].filter(Boolean).join(" · ");
+      const title=part?.id===ihMarker.id ? item.lesion : [item.lesion==="White line"?"White line disease":item.lesion,item.claw].filter(Boolean).join(" · ");
       const descriptors=(item.descriptors||[]).join(", ");
       const key=JSON.stringify([title,descriptors,color]);
       if(!groups.has(key))groups.set(key,{title,descriptors,color,areas:[]});
-      if(item.area)groups.get(key).areas.push(item.area);
+      if(part?.id===ihMarker.id)groups.get(key).areas.push("Between claws");
+      else if(item.area)groups.get(key).areas.push(item.area);
     }
     if(!parts.some(p=>p.color))return plain;
     const findings=Array.from(groups.values(),g=>({...g,detail:[g.areas.join(", "),g.descriptors].filter(Boolean).join(" · ")}));
