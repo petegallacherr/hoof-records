@@ -2,7 +2,7 @@
 // Use local RGB JPEG logos and their actual pixel dimensions. All profile logos are cached offline.
 // This file is also loaded by the service worker (no DOM or window references).
 globalThis.HOOF_RECORDS_REPORT_CONFIG = Object.freeze({
-  release: "2.6.2",
+  release: "2.6.3",
   activeProfile: "vetlife",
   profiles: Object.freeze({
     vetlife: Object.freeze({

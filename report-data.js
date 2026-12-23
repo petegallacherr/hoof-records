@@ -67,3 +67,44 @@ function farmerHoofRows(r) {
     treatmentLabel(d.treatment) || "—"
   ]);
 }
+
+// Single geometry for input, print and direct PDF.
+const hoofZones=[['Heel end',0,'M21 81C34 20 89 1 130 24Q158 39 155 99Q99 62 51 93Z',91,52],
+['Outer quarter',0,'M21 81L51 93Q74 132 52 162L35 183Q1 134 21 81Z',34,128],
+['Outer edge',0,'M35 183L52 162Q80 209 120 250L99 271Q56 225 35 183Z',74,219],
+['Toe edge',0,'M99 271L120 250Q156 290 150 232L146 207L170 202L179 294Q181 328 149 311Q126 299 99 271Z',148,292],
+['Central sole',1,'M51 93Q99 62 155 99L162 151Q132 200 111 199Q87 198 52 162Q74 132 51 93Z',110,133],
+['Forward sole',2,'M52 162Q87 198 111 199Q132 200 162 151L170 202L146 207L150 232Q156 290 120 250Q80 209 52 162Z',128,220]];
+const hoofGuide = "Heels at top, toes below. Lateral = outside claw. Medial = inside claw. Colour shows location only.";
+function illustratedRows(record, compact=false) {
+  const details=hoofDetailArray(record);
+  return farmerHoofRows(record).map((cells,i)=>{
+    const d=details[i], plain={cells};
+    if(compact || !d?.items?.length || !["LF","RF","LR","RR"].includes(d.foot)) return plain;
+    const sides=["Lateral","Medial"];
+    if(d.foot.startsWith("R")) sides.reverse();
+    const parts=sides.flatMap((side,index)=>hoofZones.map(([area,,path],j)=>({
+      side,area,path,mirror:!!index,id:side+j
+    })));
+    parts.push({id:"dd",path:"M184 6L206 44L162 44Z"},
+      {id:"fr",path:"M184 58C212 58 212 100 184 100C156 100 156 58 184 58Z"});
+    const palette=new Map(Object.entries({"White line":"#087d7c","Sole ulcer":"#435ca4",
+      Bruising:"#db9433","Sole abscess":"#936327","Digital dermatitis":"#bf4844",Footrot:"#9455a6",
+      "Toe ulcer":"#20466f","Interdigital hyperplasia":"#674884"}));
+    const groups=new Map();
+    for(const item of d.items) {
+      const part=parts.find(p=>p.side ? p.side===item.claw && p.area===item.area : p.id===item.id);
+      const color=part?(palette.get(item.lesion)||"#566c47"):null;
+      if(part)part.color=color;
+      const title=[item.lesion==="White line"?"White line disease":item.lesion,item.claw].filter(Boolean).join(" · ");
+      const descriptors=(item.descriptors||[]).join(", ");
+      const key=JSON.stringify([title,descriptors,color]);
+      if(!groups.has(key))groups.set(key,{title,descriptors,color,areas:[]});
+      if(item.area)groups.get(key).areas.push(item.area);
+    }
+    if(!parts.some(p=>p.color))return plain;
+    const findings=Array.from(groups.values(),g=>({...g,detail:[g.areas.join(", "),g.descriptors].filter(Boolean).join(" · ")}));
+    if(d.stone)findings.push({title:"Stone between claws",detail:""});
+    return {cells:[cells[0],cells[1],cells[2].split(", ").join("\n")],sides,parts:parts.filter(p=>p.side||p.color),findings};
+  });
+}

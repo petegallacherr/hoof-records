@@ -80,3 +80,15 @@ section .animal-card table td:not(.empty){font:12px/1.45 var(--font-body);white-
 @media screen and (max-width:600px){
 .page{width:calc(100% - 12px);margin:6px auto}.report-body{padding:10px}.report-header{display:block;padding:16px 12px 12px 20px}.brand{flex-wrap:wrap;gap:5px}.report-meta{margin-top:10px;text-align:left}.details,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.detail,.metric{overflow-wrap:anywhere}.medicine-section{overflow-x:auto}.medicine-section table{min-width:500px}.animal-card th,.animal-card td{padding:6px 4px}
 }
+.guide{font-size:12px;break-after:avoid}
+.animal-card .mapped td{vertical-align:middle}
+.mapped td:first-child{text-align:center;background:#fafaf7}
+.mapped svg{display:block;width:100%;max-width:112px;margin:auto}
+.finding i{display:inline-block;width:.85em;height:.85em;margin-right:.4em}
+.finding+.finding{margin-top:10px}
+@media screen and (max-width:600px){
+ .complete-section .animal-card table th:first-child{width:32%}
+ .complete-section .animal-card table th:nth-child(2){width:41%}
+ .complete-section .animal-card table th{font-size:9px;overflow-wrap:anywhere}
+}
+@media print{.animal-card,.page,.animal-card table{overflow:visible}.animal-card *{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

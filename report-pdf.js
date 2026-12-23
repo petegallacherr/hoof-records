@@ -90,7 +90,7 @@ async function buildFarmerReportPdfBlob(session, records) {
   function addText(value, size = 10, bold = false, x = left) {
     ensureSpace(size + 7);
     currentPage().push(
-      `BT /${bold ? "F2" : "F1"} ${size} Tf ${x} ${y} Td (${pdfEscapeText(value)}) Tj ET`
+      `BT /${bold ? "F2" : "F1"} ${size} Tf 0.251 0.275 0.314 rg ${x} ${y} Td (${pdfEscapeText(value)}) Tj ET`
     );
     y -= size + 5;
   }
@@ -268,21 +268,53 @@ async function buildFarmerReportPdfBlob(session, records) {
     y -= height + 6;
   }
 
+  const rgb=hex=>hex.slice(1).match(/../g).map(v=>+(parseInt(v,16)/255).toFixed(3));
+  // Convert the absolute M/L/C/Q/Z paths from the entry screen to PDF curves.
+  function drawMap(row,top) {
+    addPdfCellText(row.cells[0],left+41,top-13,9,true);
+    row.sides.forEach((side,i)=>addPdfCellText(side,left+27+i*46,top-25,8));
+    for(const part of row.parts){
+      const ops=["q",part.mirror?"-.25 0 0 -.25":" .25 0 0 -.25",left+(part.mirror?110:18),top-28,"cm",
+        ...rgb(part.color||"#f4f4ef"),"rg .396 .439 .482 RG 3 w 1 j"];
+      let x=0,y=0;
+      for(const [,cmd,args] of part.path.matchAll(/([MLCQZ])([^MLCQZ]*)/g)){
+        if(cmd==="Z"){ops.push("h");continue}
+        const a=args.trim().split(/ +/).map(Number);
+        if(cmd==="Q"){
+          const [u,v,h,k]=a;
+          ops.push((x+2*u)/3,(y+2*v)/3,(h+2*u)/3,(k+2*v)/3,h,k,"c");
+        }else ops.push(...a,cmd.toLowerCase());
+        [x,y]=a.slice(-2);
+      }
+      currentPage().push(ops.join(" ")+" B Q");
+    }
+  }
+  const showGuide=records.some(r=>illustratedRows(r).some(row=>row.parts));
   function addRecordCard(record, compact=false, heading="") {
     const title = `Animal ${record.cow}  |  Severity ${record.severity}/5`;
     const xs=[left+11,left+137,left+355];
     const linesFor=(value,limit)=>String(value).split("\n").flatMap(part=>wrapPdfText(part,limit))
       .flatMap(line=>line.match(new RegExp(".{1,"+limit+"}","g")) || [""]);
-    const rows=farmerHoofRows(record).map(row=>{
-      const columns=row.map((v,i)=>linesFor(v,[22,39,25][i]));
-      return {columns,height:Math.max(...columns.map(c=>c.length))*11+9};
+    const guide=heading&&!compact&&showGuide;
+    const rows=illustratedRows(record,compact).map(row=>{
+      const columns=row.cells.map((v,i)=>linesFor(v,[22,39,25][i]));
+      if(row.parts){
+        columns[1]=row.findings.flatMap((g,i)=>[
+          ...(i?[{text:""}]:[]),
+          ...linesFor(g.title,32).map((text,n)=>({text,bold:true,color:n?null:g.color})),
+          ...(g.detail?linesFor(g.detail,36).map(text=>({text})):[])
+        ]);
+        columns[2]=linesFor(row.cells[2],23);
+      }
+      return {...row,columns,height:Math.max(row.parts?117:0,Math.max(...columns.map(c=>c.length))*11+9)};
     });
     const tail=[...linesFor("Outcome: "+(outcomeText(record)||"-"),80),
       ...(record.notes?linesFor("Notes: "+record.notes,80):[])];
     const base=44+rows.reduce((n,r)=>n+r.height,0);
     const total=base+tail.length*11+12;
-    ensureSpace(Math.min(738,total+8+(heading?40:0)));
+    ensureSpace(Math.min(738,total+8+(heading?40:0)+(guide?18:0)));
     if(heading) addHeading(heading);
+    if(guide){addPdfCellText(hoofGuide,left,y-9,9);y-=18;}
     function banner(continued) {
       fillRect(left,y-24,511,24,.404,.443,.502);
       fillRect(left,y-24,6,24,.788,.620,.447);
@@ -292,7 +324,7 @@ async function buildFarmerReportPdfBlob(session, records) {
     function tableHeader(continued){
       banner(continued);
       fillRect(left,y-20,511,20,.949,.929,.878);
-      ["HOOF","LESION","TREATMENT"].forEach((label,i)=>addPdfCellText(label,xs[i],y-13,8,true));
+      ["HOOF","LESION AND LOCATION","TREATMENT"].forEach((label,i)=>addPdfCellText(label,xs[i],y-13,8,true));
       y-=20;
     }
     tableHeader(false);
@@ -303,11 +335,24 @@ async function buildFarmerReportPdfBlob(session, records) {
       while(offset<totalLines){
         const count=Math.min(totalLines-offset,Math.floor((y-bottom-9)/11));
         if(count<=0){newPage();tableHeader(true);continue}
-        const height=count*11+9;
+        const height=Math.max(row.parts?117:0,count*11+9);
+        if(row.parts){
+          fillRect(left,y-height,128,height,.98,.98,.97);
+          drawMap(row,y-(height-117)/2);
+        }
         strokeRect(left,y-height,511,height);
         row.columns.forEach((lines,i)=>{
+          if(row.parts&&i===0)return;
           const chunk=offset&&i===0?[lines[0]+" (cont.)"]:lines.slice(offset,offset+count);
-          chunk.forEach((line,j)=>addPdfCellText(line,xs[i],y-13-j*11,8.5,i===0&&!j));
+          const start=y-(height-chunk.length*11)/2-8.5;
+          chunk.forEach((line,j)=>{
+            const pos=start-j*11;
+            if(typeof line==="string") addPdfCellText(line,xs[i],pos,row.parts?9.5:8.5,i===0&&!j);
+            else {
+              if(line.color)fillRect(xs[i],pos,8,8,...rgb(line.color));
+              addPdfCellText(line.text,xs[i]+13,pos,line.bold?10:9,!!line.bold);
+            }
+          });
         });
         y-=height;
         offset+=count;
@@ -376,6 +421,7 @@ async function buildFarmerReportPdfBlob(session, records) {
 
   addHeading("MEDICINES AND WITHHOLDING PERIODS");
   if (!medicines.length) {
+    y-=6;
     addText("No medicines recorded.", 9, false, left + 8);
   } else {
     addMedicineTable(medicines);

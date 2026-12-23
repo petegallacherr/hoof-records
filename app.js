@@ -1038,12 +1038,7 @@ const hoofMapUI=(()=>{
 const $=id=>document.getElementById(id), feet=['Front left','Front right','Rear left','Rear right'],M='Medial',L='Lateral',I='Interdigital',W='White line',U='Sole ulcer',A='Sole abscess',B='Bruising',D='Digital dermatitis',F='Footrot',C='Hoof wall crack',X='White line breakout',H='Interdigital hyperplasia';
 const lesions=[W,U,A,B,'Toe ulcer',D,F,H,C,X,'Overgrown','Laminitis','Other'];
 const key=[[W,'#9dd5cd','1'],[U,'#b7c9ef','2'],[A,'#e6d19c','3'],[B,'linear-gradient(135deg,#b7c9ef 50%,#e6d19c 50%)','B'],[D,'#eeaea2','DD'],[F,'#d8bee9','FR']];
-const zones=[['Heel end',0,'M21 81C34 20 89 1 130 24Q158 39 155 99Q99 62 51 93Z',91,52],
-['Outer quarter',0,'M21 81L51 93Q74 132 52 162L35 183Q1 134 21 81Z',34,128],
-['Outer edge',0,'M35 183L52 162Q80 209 120 250L99 271Q56 225 35 183Z',74,219],
-['Toe edge',0,'M99 271L120 250Q156 290 150 232L146 207L170 202L179 294Q181 328 149 311Q126 299 99 271Z',148,292],
-['Central sole',1,'M51 93Q99 62 155 99L162 151Q132 200 111 199Q87 198 52 162Q74 132 51 93Z',110,133],
-['Forward sole',2,'M52 162Q87 198 111 199Q132 200 162 151L170 202L146 207L150 232Q156 290 120 250Q80 209 52 162Z',128,220]];
+const zones=hoofZones;
 let manual=false,swap=false;
 function active(){
  const d=ensureActiveHoofDetail();

@@ -1,4 +1,8 @@
-# Hoof Records 2.6.2 — report customisation for IT
+# Hoof Records 2.6.3 — report customisation for IT
+
+## 2.6.3 — Farmer report diagrams
+
+Check Complete animal record in the browser, print preview and shared PDF. Compare marked areas on left and right feet, mixed lesions and swapped entry view. Printed labels always use the standard sole view. The follow-up list stays text-only. Manual findings and older sessions without saved areas remain in writing. Test resending a session and confirm medicines, outcomes and notes. The shared hoof geometry lives in report-data.js.
 
 ## 2.6.2 — Multi-area hoof map
 

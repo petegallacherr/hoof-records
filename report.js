@@ -34,15 +34,22 @@ function openFarmerReportWindow(session, records) {
         </tr>`).join("")
     : `<tr><td colspan="6" class="empty">No medicines recorded.</td></tr>`;
 
-  const card = record => `<article class="animal-card">
+  function animalRow({cells,sides,parts,findings}) {
+    if(!parts)return '<tr>'+cells.map(value=>'<td>'+escapeHtml(value)+'</td>').join("")+'</tr>';
+    const shapes=parts.map(p=>`<path transform="${p.mirror?'translate(368 0) scale(-1 1)':'translate(0 0)'}" fill="${p.color||'#f4f4ef'}" d="${p.path}"/>`).join("");
+    const map=`<svg viewBox="0 0 368 382" aria-hidden="true"><g font-size="36" text-anchor="middle" fill="#404650"><text x="89" y="39">${sides[0]}</text><text x="279" y="39">${sides[1]}</text></g><g transform="translate(0 54)" stroke="#65707b" stroke-width="3" stroke-linejoin="round">${shapes}</g></svg>`;
+    const labels=findings.map(g=>`<div class="finding"><strong>${g.color?'<i style="background:'+g.color+'"></i>':''}${escapeHtml(g.title)}</strong>${g.detail?'<br>'+escapeHtml(g.detail):''}</div>`).join("");
+    return `<tr class="mapped"><td><b>${escapeHtml(cells[0])}</b>${map}</td><td>${labels}</td><td>${escapeHtml(cells[2])}</td></tr>`;
+  }
+  const card = (record,compact) => `<article class="animal-card">
     <h3>Animal ${escapeHtml(record.cow)} <span>Severity ${escapeHtml(record.severity)}/5</span></h3>
-    <table><thead><tr><th>Hoof</th><th>Lesion</th><th>Treatment</th></tr></thead>
-    <tbody>${farmerHoofRows(record).map(row=>`<tr>${row.map(value=>`<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <table><thead><tr><th>Hoof</th><th>Lesion and location</th><th>Treatment</th></tr></thead>
+    <tbody>${illustratedRows(record,compact).map(animalRow).join("")}</tbody></table>
     <p><strong>Outcome:</strong> ${escapeHtml(outcomeText(record)||"—")}</p>
     ${record.notes?`<p><strong>Notes:</strong> ${escapeHtml(record.notes)}</p>`:""}
   </article>`;
-  const followUpRows = revisitRecords.map(card).join("") || "<p>No follow-ups recorded.</p>";
-  const recordRows = records.map(card).join("");
+  const followUpRows = revisitRecords.map(r=>card(r,true)).join("") || "<p>No follow-ups recorded.</p>";
+  const recordRows = records.map(r=>card(r,false)).join("");
 
   const reportDate = new Date(session.startDateTime).toLocaleDateString();
   const generatedDate = new Date().toLocaleString();
@@ -136,6 +143,7 @@ function openFarmerReportWindow(session, records) {
 
     <section class="complete-section">
       <h2 class="section-title">Complete animal record</h2>
+      ${records.some(r=>illustratedRows(r).some(row=>row.parts))?'<p class="guide">'+hoofGuide+'</p>':""}
       ${recordRows}
     </section>
 
